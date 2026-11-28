@@ -1,0 +1,115 @@
+name: Build and deploy codesite
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  RAW_DIR: data/raw
+  OUT_DIR: web/public/data
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Validate contest archives
+        run: |
+          shopt -s nullglob
+          contests=("$RAW_DIR"/*/)
+          if [ ${#contests[@]} -eq 0 ]; then
+            echo "::error::no contest directories under $RAW_DIR"
+            exit 1
+          fi
+          python3 - <<'PY'
+          import os
+          import zipfile
+          raw = os.environ["RAW_DIR"]
+          found = 0
+          for name in sorted(os.listdir(raw)):
+              directory = os.path.join(raw, name)
+              if not os.path.isdir(directory):
+                  continue
+              paths = [os.path.join(directory, filename) for filename in ("codes.zip", "names.zip")]
+              missing = [path for path in paths if not os.path.isfile(path)]
+              if missing:
+                  raise SystemExit(f"{directory}: missing {', '.join(missing)}")
+              for path in paths:
+                  with zipfile.ZipFile(path) as archive:
+                      bad = archive.testzip()
+                      if bad:
+                          raise SystemExit(f"{path}: corrupt member {bad}")
+                  print(f"{path}: ok")
+              found += 1
+          if not found:
+              raise SystemExit(f"no contest directories under {raw}")
+          PY
+
+      - name: Cache extracted features
+        uses: actions/cache@v4
+        with:
+          path: .cache/build
+          key: features-${{ hashFiles('data/raw/**/*.zip') }}-v3
+
+      - name: Build static data
+        run: |
+          time python3 tools/build_data.py \
+            --raw-dir "$RAW_DIR" \
+            --out "$OUT_DIR" \
+            --workers 4 \
+            --cache-dir .cache/build
+
+      - name: Install web dependencies
+        working-directory: web
+        run: npm ci
+
+      - name: Test
+        run: |
+          python3 -m unittest test_build_data.py test_style_match_v2.py test_style_match_v3.py
+          cd web
+          npm test
+          npx tsc --noEmit
+
+      - name: Build site
+        working-directory: web
+        env:
+          VITE_BASE: ${{ vars.VITE_BASE || format('/{0}/', github.event.repository.name) }}
+        run: npm run build
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

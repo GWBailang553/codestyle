@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.cache/
+results/
+web/public/data/
+web/node_modules/
+web/dist/
+CSP2026/CSP-S2026.zip
+
+# contest inputs: only the two canonical zips are tracked
+data/raw/*
+!data/raw/*/
+!data/raw/*/codes.zip
+!data/raw/*/names.zip

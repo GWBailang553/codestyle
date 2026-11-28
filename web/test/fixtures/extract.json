@@ -1,0 +1,2517 @@
+[
+  {
+    "name": "fixture-0",
+    "code": "int main(){int x=0;x=x+1;return x;}\n",
+    "expected": {
+      "profiles": {
+        "indent": {
+          "none": 1
+        },
+        "before:(": {
+          "NONE": 1
+        },
+        "before:)": {
+          "NONE": 1
+        },
+        "after:(": {
+          "NONE": 1
+        },
+        "before:{": {
+          "NONE": 1
+        },
+        "after:)": {
+          "NONE": 1
+        },
+        "after:{": {
+          "NONE": 1
+        },
+        "type_identifier": {
+          "SP": 1
+        },
+        "before:=": {
+          "NONE": 2
+        },
+        "operator_pair:=": {
+          "NONE/NONE": 2
+        },
+        "after:=": {
+          "NONE": 2
+        },
+        "before:;": {
+          "NONE": 3
+        },
+        "after:;": {
+          "NONE": 3
+        },
+        "before:+": {
+          "NONE": 1
+        },
+        "operator_pair:+": {
+          "NONE/NONE": 1
+        },
+        "after:+": {
+          "NONE": 1
+        },
+        "before:}": {
+          "NONE": 1
+        }
+      },
+      "grams": {
+        "int @SP main": 1,
+        "@SP main @NONE": 1,
+        "main @NONE (": 1,
+        "@NONE ( @NONE": 1,
+        "( @NONE )": 1,
+        "@NONE ) @NONE": 1,
+        ") @NONE {": 1,
+        "@NONE { @NONE": 1,
+        "{ @NONE int": 1,
+        "@NONE int @SP": 1,
+        "int @SP ID": 1,
+        "@SP ID @NONE": 2,
+        "ID @NONE =": 2,
+        "@NONE = @NONE": 2,
+        "= @NONE NUM": 1,
+        "@NONE NUM @NONE": 2,
+        "NUM @NONE ;": 2,
+        "@NONE ; @NONE": 3,
+        "; @NONE ID": 1,
+        "@NONE ID @NONE": 2,
+        "= @NONE ID": 1,
+        "ID @NONE +": 1,
+        "@NONE + @NONE": 1,
+        "+ @NONE NUM": 1,
+        "; @NONE return": 1,
+        "@NONE return @SP": 1,
+        "return @SP ID": 1,
+        "ID @NONE ;": 1,
+        "; @NONE }": 1,
+        "int @SP main @NONE (": 1,
+        "@SP main @NONE ( @NONE": 1,
+        "main @NONE ( @NONE )": 1,
+        "@NONE ( @NONE ) @NONE": 1,
+        "( @NONE ) @NONE {": 1,
+        "@NONE ) @NONE { @NONE": 1,
+        ") @NONE { @NONE int": 1,
+        "@NONE { @NONE int @SP": 1,
+        "{ @NONE int @SP ID": 1,
+        "@NONE int @SP ID @NONE": 1,
+        "int @SP ID @NONE =": 1,
+        "@SP ID @NONE = @NONE": 1,
+        "ID @NONE = @NONE NUM": 1,
+        "@NONE = @NONE NUM @NONE": 1,
+        "= @NONE NUM @NONE ;": 1,
+        "@NONE NUM @NONE ; @NONE": 2,
+        "NUM @NONE ; @NONE ID": 1,
+        "@NONE ; @NONE ID @NONE": 1,
+        "; @NONE ID @NONE =": 1,
+        "@NONE ID @NONE = @NONE": 1,
+        "ID @NONE = @NONE ID": 1,
+        "@NONE = @NONE ID @NONE": 1,
+        "= @NONE ID @NONE +": 1,
+        "@NONE ID @NONE + @NONE": 1,
+        "ID @NONE + @NONE NUM": 1,
+        "@NONE + @NONE NUM @NONE": 1,
+        "+ @NONE NUM @NONE ;": 1,
+        "NUM @NONE ; @NONE return": 1,
+        "@NONE ; @NONE return @SP": 1,
+        "; @NONE return @SP ID": 1,
+        "@NONE return @SP ID @NONE": 1,
+        "return @SP ID @NONE ;": 1,
+        "@SP ID @NONE ; @NONE": 1,
+        "ID @NONE ; @NONE }": 1
+      },
+      "lexical": {
+        "int main": 1,
+        "main (": 1,
+        "( )": 1,
+        ") {": 1,
+        "{ int": 1,
+        "int ID": 1,
+        "ID =": 2,
+        "= NUM": 1,
+        "NUM ;": 2,
+        "; ID": 1,
+        "= ID": 1,
+        "ID +": 1,
+        "+ NUM": 1,
+        "; return": 1,
+        "return ID": 1,
+        "ID ;": 1,
+        "; }": 1,
+        "int main (": 1,
+        "main ( )": 1,
+        "( ) {": 1,
+        ") { int": 1,
+        "{ int ID": 1,
+        "int ID =": 1,
+        "ID = NUM": 1,
+        "= NUM ;": 1,
+        "NUM ; ID": 1,
+        "; ID =": 1,
+        "ID = ID": 1,
+        "= ID +": 1,
+        "ID + NUM": 1,
+        "+ NUM ;": 1,
+        "NUM ; return": 1,
+        "; return ID": 1,
+        "return ID ;": 1,
+        "ID ; }": 1
+      },
+      "names": {
+        "x": 4
+      },
+      "headers": {},
+      "size": 20
+    }
+  },
+  {
+    "name": "fixture-1",
+    "code": "int main() {\n    int longerName = 0;\n    longerName = longerName + 1;\n    return longerName;\n}\n",
+    "expected": {
+      "profiles": {
+        "indent": {
+          "none": 2,
+          "space": 3
+        },
+        "before:(": {
+          "NONE": 1
+        },
+        "before:)": {
+          "NONE": 1
+        },
+        "after:(": {
+          "NONE": 1
+        },
+        "before:{": {
+          "SP": 1
+        },
+        "after:)": {
+          "SP": 1
+        },
+        "indent_unit": {
+          "0": 3
+        },
+        "after:{": {
+          "NL": 1
+        },
+        "type_identifier": {
+          "SP": 1
+        },
+        "before:=": {
+          "SP": 2
+        },
+        "operator_pair:=": {
+          "SP/SP": 2
+        },
+        "after:=": {
+          "SP": 2
+        },
+        "before:;": {
+          "NONE": 3
+        },
+        "after:;": {
+          "NL": 3
+        },
+        "before:+": {
+          "SP": 1
+        },
+        "operator_pair:+": {
+          "SP/SP": 1
+        },
+        "after:+": {
+          "SP": 1
+        },
+        "before:}": {
+          "NL": 1
+        }
+      },
+      "grams": {
+        "int @SP main": 1,
+        "@SP main @NONE": 1,
+        "main @NONE (": 1,
+        "@NONE ( @NONE": 1,
+        "( @NONE )": 1,
+        "@NONE ) @SP": 1,
+        ") @SP {": 1,
+        "@SP { @NL": 1,
+        "{ @NL int": 1,
+        "@NL int @SP": 1,
+        "int @SP ID": 1,
+        "@SP ID @SP": 2,
+        "ID @SP =": 2,
+        "@SP = @SP": 2,
+        "= @SP NUM": 1,
+        "@SP NUM @NONE": 2,
+        "NUM @NONE ;": 2,
+        "@NONE ; @NL": 3,
+        "; @NL ID": 1,
+        "@NL ID @SP": 1,
+        "= @SP ID": 1,
+        "ID @SP +": 1,
+        "@SP + @SP": 1,
+        "+ @SP NUM": 1,
+        "; @NL return": 1,
+        "@NL return @SP": 1,
+        "return @SP ID": 1,
+        "@SP ID @NONE": 1,
+        "ID @NONE ;": 1,
+        "; @NL }": 1,
+        "int @SP main @NONE (": 1,
+        "@SP main @NONE ( @NONE": 1,
+        "main @NONE ( @NONE )": 1,
+        "@NONE ( @NONE ) @SP": 1,
+        "( @NONE ) @SP {": 1,
+        "@NONE ) @SP { @NL": 1,
+        ") @SP { @NL int": 1,
+        "@SP { @NL int @SP": 1,
+        "{ @NL int @SP ID": 1,
+        "@NL int @SP ID @SP": 1,
+        "int @SP ID @SP =": 1,
+        "@SP ID @SP = @SP": 1,
+        "ID @SP = @SP NUM": 1,
+        "@SP = @SP NUM @NONE": 1,
+        "= @SP NUM @NONE ;": 1,
+        "@SP NUM @NONE ; @NL": 2,
+        "NUM @NONE ; @NL ID": 1,
+        "@NONE ; @NL ID @SP": 1,
+        "; @NL ID @SP =": 1,
+        "@NL ID @SP = @SP": 1,
+        "ID @SP = @SP ID": 1,
+        "@SP = @SP ID @SP": 1,
+        "= @SP ID @SP +": 1,
+        "@SP ID @SP + @SP": 1,
+        "ID @SP + @SP NUM": 1,
+        "@SP + @SP NUM @NONE": 1,
+        "+ @SP NUM @NONE ;": 1,
+        "NUM @NONE ; @NL return": 1,
+        "@NONE ; @NL return @SP": 1,
+        "; @NL return @SP ID": 1,
+        "@NL return @SP ID @NONE": 1,
+        "return @SP ID @NONE ;": 1,
+        "@SP ID @NONE ; @NL": 1,
+        "ID @NONE ; @NL }": 1
+      },
+      "lexical": {
+        "int main": 1,
+        "main (": 1,
+        "( )": 1,
+        ") {": 1,
+        "{ int": 1,
+        "int ID": 1,
+        "ID =": 2,
+        "= NUM": 1,
+        "NUM ;": 2,
+        "; ID": 1,
+        "= ID": 1,
+        "ID +": 1,
+        "+ NUM": 1,
+        "; return": 1,
+        "return ID": 1,
+        "ID ;": 1,
+        "; }": 1,
+        "int main (": 1,
+        "main ( )": 1,
+        "( ) {": 1,
+        ") { int": 1,
+        "{ int ID": 1,
+        "int ID =": 1,
+        "ID = NUM": 1,
+        "= NUM ;": 1,
+        "NUM ; ID": 1,
+        "; ID =": 1,
+        "ID = ID": 1,
+        "= ID +": 1,
+        "ID + NUM": 1,
+        "+ NUM ;": 1,
+        "NUM ; return": 1,
+        "; return ID": 1,
+        "return ID ;": 1,
+        "ID ; }": 1
+      },
+      "names": {
+        "longerName": 4
+      },
+      "headers": {},
+      "size": 20
+    }
+  },
+  {
+    "name": "fixture-2",
+    "code": "#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n\tfor(int i=0;i<3;i++) cout<<i;\n\treturn 0;\n}\n",
+    "expected": {
+      "profiles": {
+        "indent": {
+          "none": 3,
+          "tab": 2
+        },
+        "before:;": {
+          "NONE": 5
+        },
+        "after:;": {
+          "NL": 3,
+          "NONE": 2
+        },
+        "before:(": {
+          "NONE": 2
+        },
+        "before:)": {
+          "NONE": 2
+        },
+        "after:(": {
+          "NONE": 2
+        },
+        "before:{": {
+          "NONE": 1
+        },
+        "after:)": {
+          "NONE": 1,
+          "SP": 1
+        },
+        "indent_unit": {
+          "0": 2
+        },
+        "after:{": {
+          "NL": 1
+        },
+        "control:{:for": {
+          "NL": 1
+        },
+        "control:for:(": {
+          "NONE": 1
+        },
+        "type_identifier": {
+          "SP": 1
+        },
+        "before:=": {
+          "NONE": 1
+        },
+        "operator_pair:=": {
+          "NONE/NONE": 1
+        },
+        "after:=": {
+          "NONE": 1
+        },
+        "before:<": {
+          "NONE": 1
+        },
+        "operator_pair:<": {
+          "NONE/NONE": 1
+        },
+        "after:<": {
+          "NONE": 1
+        },
+        "before:++": {
+          "NONE": 1
+        },
+        "operator_pair:++": {
+          "NONE/NONE": 1
+        },
+        "after:++": {
+          "NONE": 1
+        },
+        "before:<<": {
+          "NONE": 1
+        },
+        "operator_pair:<<": {
+          "NONE/NONE": 1
+        },
+        "after:<<": {
+          "NONE": 1
+        },
+        "before:}": {
+          "NL": 1
+        }
+      },
+      "grams": {
+        "using @SP namespace": 1,
+        "@SP namespace @SP": 1,
+        "namespace @SP std": 1,
+        "@SP std @NONE": 1,
+        "std @NONE ;": 1,
+        "@NONE ; @NL": 3,
+        "; @NL int": 1,
+        "@NL int @SP": 1,
+        "int @SP main": 1,
+        "@SP main @NONE": 1,
+        "main @NONE (": 1,
+        "@NONE ( @NONE": 2,
+        "( @NONE )": 1,
+        "@NONE ) @NONE": 1,
+        ") @NONE {": 1,
+        "@NONE { @NL": 1,
+        "{ @NL for": 1,
+        "@NL for @NONE": 1,
+        "for @NONE (": 1,
+        "( @NONE int": 1,
+        "@NONE int @SP": 1,
+        "int @SP ID": 1,
+        "@SP ID @NONE": 1,
+        "ID @NONE =": 1,
+        "@NONE = @NONE": 1,
+        "= @NONE NUM": 1,
+        "@NONE NUM @NONE": 2,
+        "NUM @NONE ;": 3,
+        "@NONE ; @NONE": 2,
+        "; @NONE ID": 2,
+        "@NONE ID @NONE": 3,
+        "ID @NONE <": 1,
+        "@NONE < @NONE": 1,
+        "< @NONE NUM": 1,
+        "ID @NONE ++": 1,
+        "@NONE ++ @NONE": 1,
+        "++ @NONE )": 1,
+        "@NONE ) @SP": 1,
+        ") @SP cout": 1,
+        "@SP cout @NONE": 1,
+        "cout @NONE <<": 1,
+        "@NONE << @NONE": 1,
+        "<< @NONE ID": 1,
+        "ID @NONE ;": 1,
+        "; @NL return": 1,
+        "@NL return @SP": 1,
+        "return @SP NUM": 1,
+        "@SP NUM @NONE": 1,
+        "; @NL }": 1,
+        "using @SP namespace @SP std": 1,
+        "@SP namespace @SP std @NONE": 1,
+        "namespace @SP std @NONE ;": 1,
+        "@SP std @NONE ; @NL": 1,
+        "std @NONE ; @NL int": 1,
+        "@NONE ; @NL int @SP": 1,
+        "; @NL int @SP main": 1,
+        "@NL int @SP main @NONE": 1,
+        "int @SP main @NONE (": 1,
+        "@SP main @NONE ( @NONE": 1,
+        "main @NONE ( @NONE )": 1,
+        "@NONE ( @NONE ) @NONE": 1,
+        "( @NONE ) @NONE {": 1,
+        "@NONE ) @NONE { @NL": 1,
+        ") @NONE { @NL for": 1,
+        "@NONE { @NL for @NONE": 1,
+        "{ @NL for @NONE (": 1,
+        "@NL for @NONE ( @NONE": 1,
+        "for @NONE ( @NONE int": 1,
+        "@NONE ( @NONE int @SP": 1,
+        "( @NONE int @SP ID": 1,
+        "@NONE int @SP ID @NONE": 1,
+        "int @SP ID @NONE =": 1,
+        "@SP ID @NONE = @NONE": 1,
+        "ID @NONE = @NONE NUM": 1,
+        "@NONE = @NONE NUM @NONE": 1,
+        "= @NONE NUM @NONE ;": 1,
+        "@NONE NUM @NONE ; @NONE": 2,
+        "NUM @NONE ; @NONE ID": 2,
+        "@NONE ; @NONE ID @NONE": 2,
+        "; @NONE ID @NONE <": 1,
+        "@NONE ID @NONE < @NONE": 1,
+        "ID @NONE < @NONE NUM": 1,
+        "@NONE < @NONE NUM @NONE": 1,
+        "< @NONE NUM @NONE ;": 1,
+        "; @NONE ID @NONE ++": 1,
+        "@NONE ID @NONE ++ @NONE": 1,
+        "ID @NONE ++ @NONE )": 1,
+        "@NONE ++ @NONE ) @SP": 1,
+        "++ @NONE ) @SP cout": 1,
+        "@NONE ) @SP cout @NONE": 1,
+        ") @SP cout @NONE <<": 1,
+        "@SP cout @NONE << @NONE": 1,
+        "cout @NONE << @NONE ID": 1,
+        "@NONE << @NONE ID @NONE": 1,
+        "<< @NONE ID @NONE ;": 1,
+        "@NONE ID @NONE ; @NL": 1,
+        "ID @NONE ; @NL return": 1,
+        "@NONE ; @NL return @SP": 1,
+        "; @NL return @SP NUM": 1,
+        "@NL return @SP NUM @NONE": 1,
+        "return @SP NUM @NONE ;": 1,
+        "@SP NUM @NONE ; @NL": 1,
+        "NUM @NONE ; @NL }": 1
+      },
+      "lexical": {
+        "using namespace": 1,
+        "namespace std": 1,
+        "std ;": 1,
+        "; int": 1,
+        "int main": 1,
+        "main (": 1,
+        "( )": 1,
+        ") {": 1,
+        "{ for": 1,
+        "for (": 1,
+        "( int": 1,
+        "int ID": 1,
+        "ID =": 1,
+        "= NUM": 1,
+        "NUM ;": 3,
+        "; ID": 2,
+        "ID <": 1,
+        "< NUM": 1,
+        "ID ++": 1,
+        "++ )": 1,
+        ") cout": 1,
+        "cout <<": 1,
+        "<< ID": 1,
+        "ID ;": 1,
+        "; return": 1,
+        "return NUM": 1,
+        "; }": 1,
+        "using namespace std": 1,
+        "namespace std ;": 1,
+        "std ; int": 1,
+        "; int main": 1,
+        "int main (": 1,
+        "main ( )": 1,
+        "( ) {": 1,
+        ") { for": 1,
+        "{ for (": 1,
+        "for ( int": 1,
+        "( int ID": 1,
+        "int ID =": 1,
+        "ID = NUM": 1,
+        "= NUM ;": 1,
+        "NUM ; ID": 2,
+        "; ID <": 1,
+        "ID < NUM": 1,
+        "< NUM ;": 1,
+        "; ID ++": 1,
+        "ID ++ )": 1,
+        "++ ) cout": 1,
+        ") cout <<": 1,
+        "cout << ID": 1,
+        "<< ID ;": 1,
+        "ID ; return": 1,
+        "; return NUM": 1,
+        "return NUM ;": 1,
+        "NUM ; }": 1
+      },
+      "names": {
+        "i": 4
+      },
+      "headers": {
+        "bits/stdc++.h": 1
+      },
+      "size": 31
+    }
+  },
+  {
+    "name": "fixture-3",
+    "code": "int main(){const char*s=R\"tag(a)b)tag\";puts(\"//alpha\");/*beta*/return 0;}\n",
+    "expected": {
+      "profiles": {
+        "indent": {
+          "none": 1
+        },
+        "before:(": {
+          "NONE": 2
+        },
+        "before:)": {
+          "NONE": 2
+        },
+        "after:(": {
+          "NONE": 2
+        },
+        "before:{": {
+          "NONE": 1
+        },
+        "after:)": {
+          "NONE": 2
+        },
+        "after:{": {
+          "NONE": 1
+        },
+        "before:*": {
+          "NONE": 1
+        },
+        "operator_pair:*": {
+          "NONE/NONE": 1
+        },
+        "after:*": {
+          "NONE": 1
+        },
+        "before:=": {
+          "NONE": 1
+        },
+        "operator_pair:=": {
+          "NONE/NONE": 1
+        },
+        "after:=": {
+          "NONE": 1
+        },
+        "before:;": {
+          "NONE": 3
+        },
+        "after:;": {
+          "NONE": 2,
+          "SP": 1
+        },
+        "call_paren": {
+          "NONE": 1
+        },
+        "before:}": {
+          "NONE": 1
+        }
+      },
+      "grams": {
+        "int @SP main": 1,
+        "@SP main @NONE": 1,
+        "main @NONE (": 1,
+        "@NONE ( @NONE": 2,
+        "( @NONE )": 1,
+        "@NONE ) @NONE": 2,
+        ") @NONE {": 1,
+        "@NONE { @NONE": 1,
+        "{ @NONE const": 1,
+        "@NONE const @SP": 1,
+        "const @SP char": 1,
+        "@SP char @NONE": 1,
+        "char @NONE *": 1,
+        "@NONE * @NONE": 1,
+        "* @NONE ID": 1,
+        "@NONE ID @NONE": 2,
+        "ID @NONE =": 1,
+        "@NONE = @NONE": 1,
+        "= @NONE STR": 1,
+        "@NONE STR @NONE": 2,
+        "STR @NONE ;": 1,
+        "@NONE ; @NONE": 2,
+        "; @NONE ID": 1,
+        "ID @NONE (": 1,
+        "( @NONE STR": 1,
+        "STR @NONE )": 1,
+        ") @NONE ;": 1,
+        "@NONE ; @SP": 1,
+        "; @SP return": 1,
+        "@SP return @SP": 1,
+        "return @SP NUM": 1,
+        "@SP NUM @NONE": 1,
+        "NUM @NONE ;": 1,
+        "; @NONE }": 1,
+        "int @SP main @NONE (": 1,
+        "@SP main @NONE ( @NONE": 1,
+        "main @NONE ( @NONE )": 1,
+        "@NONE ( @NONE ) @NONE": 1,
+        "( @NONE ) @NONE {": 1,
+        "@NONE ) @NONE { @NONE": 1,
+        ") @NONE { @NONE const": 1,
+        "@NONE { @NONE const @SP": 1,
+        "{ @NONE const @SP char": 1,
+        "@NONE const @SP char @NONE": 1,
+        "const @SP char @NONE *": 1,
+        "@SP char @NONE * @NONE": 1,
+        "char @NONE * @NONE ID": 1,
+        "@NONE * @NONE ID @NONE": 1,
+        "* @NONE ID @NONE =": 1,
+        "@NONE ID @NONE = @NONE": 1,
+        "ID @NONE = @NONE STR": 1,
+        "@NONE = @NONE STR @NONE": 1,
+        "= @NONE STR @NONE ;": 1,
+        "@NONE STR @NONE ; @NONE": 1,
+        "STR @NONE ; @NONE ID": 1,
+        "@NONE ; @NONE ID @NONE": 1,
+        "; @NONE ID @NONE (": 1,
+        "@NONE ID @NONE ( @NONE": 1,
+        "ID @NONE ( @NONE STR": 1,
+        "@NONE ( @NONE STR @NONE": 1,
+        "( @NONE STR @NONE )": 1,
+        "@NONE STR @NONE ) @NONE": 1,
+        "STR @NONE ) @NONE ;": 1,
+        "@NONE ) @NONE ; @SP": 1,
+        ") @NONE ; @SP return": 1,
+        "@NONE ; @SP return @SP": 1,
+        "; @SP return @SP NUM": 1,
+        "@SP return @SP NUM @NONE": 1,
+        "return @SP NUM @NONE ;": 1,
+        "@SP NUM @NONE ; @NONE": 1,
+        "NUM @NONE ; @NONE }": 1
+      },
+      "lexical": {
+        "int main": 1,
+        "main (": 1,
+        "( )": 1,
+        ") {": 1,
+        "{ const": 1,
+        "const char": 1,
+        "char *": 1,
+        "* ID": 1,
+        "ID =": 1,
+        "= STR": 1,
+        "STR ;": 1,
+        "; ID": 1,
+        "ID (": 1,
+        "( STR": 1,
+        "STR )": 1,
+        ") ;": 1,
+        "; return": 1,
+        "return NUM": 1,
+        "NUM ;": 1,
+        "; }": 1,
+        "int main (": 1,
+        "main ( )": 1,
+        "( ) {": 1,
+        ") { const": 1,
+        "{ const char": 1,
+        "const char *": 1,
+        "char * ID": 1,
+        "* ID =": 1,
+        "ID = STR": 1,
+        "= STR ;": 1,
+        "STR ; ID": 1,
+        "; ID (": 1,
+        "ID ( STR": 1,
+        "( STR )": 1,
+        "STR ) ;": 1,
+        ") ; return": 1,
+        "; return NUM": 1,
+        "return NUM ;": 1,
+        "NUM ; }": 1
+      },
+      "names": {
+        "s": 1,
+        "puts": 1
+      },
+      "headers": {},
+      "size": 21
+    }
+  },
+  {
+    "name": "fixture-4",
+    "code": "int main(){a += 2; b = 3; x >>= 1; y->*z; p...q;}\n",
+    "expected": {
+      "profiles": {
+        "indent": {
+          "none": 1
+        },
+        "before:(": {
+          "NONE": 1
+        },
+        "before:)": {
+          "NONE": 1
+        },
+        "after:(": {
+          "NONE": 1
+        },
+        "before:{": {
+          "NONE": 1
+        },
+        "after:)": {
+          "NONE": 1
+        },
+        "after:{": {
+          "NONE": 1
+        },
+        "before:+=": {
+          "SP": 1
+        },
+        "operator_pair:+=": {
+          "SP/SP": 1
+        },
+        "after:+=": {
+          "SP": 1
+        },
+        "before:;": {
+          "NONE": 5
+        },
+        "after:;": {
+          "SP": 4,
+          "NONE": 1
+        },
+        "before:=": {
+          "SP": 1
+        },
+        "operator_pair:=": {
+          "SP/SP": 1
+        },
+        "after:=": {
+          "SP": 1
+        },
+        "before:>>=": {
+          "SP": 1
+        },
+        "operator_pair:>>=": {
+          "SP/SP": 1
+        },
+        "after:>>=": {
+          "SP": 1
+        },
+        "before:->*": {
+          "NONE": 1
+        },
+        "operator_pair:->*": {
+          "NONE/NONE": 1
+        },
+        "after:->*": {
+          "NONE": 1
+        },
+        "before:...": {
+          "NONE": 1
+        },
+        "operator_pair:...": {
+          "NONE/NONE": 1
+        },
+        "after:...": {
+          "NONE": 1
+        },
+        "before:}": {
+          "NONE": 1
+        }
+      },
+      "grams": {
+        "int @SP main": 1,
+        "@SP main @NONE": 1,
+        "main @NONE (": 1,
+        "@NONE ( @NONE": 1,
+        "( @NONE )": 1,
+        "@NONE ) @NONE": 1,
+        ") @NONE {": 1,
+        "@NONE { @NONE": 1,
+        "{ @NONE ID": 1,
+        "@NONE ID @SP": 1,
+        "ID @SP +=": 1,
+        "@SP += @SP": 1,
+        "+= @SP NUM": 1,
+        "@SP NUM @NONE": 3,
+        "NUM @NONE ;": 3,
+        "@NONE ; @SP": 4,
+        "; @SP ID": 4,
+        "@SP ID @SP": 2,
+        "ID @SP =": 1,
+        "@SP = @SP": 1,
+        "= @SP NUM": 1,
+        "ID @SP >>=": 1,
+        "@SP >>= @SP": 1,
+        ">>= @SP NUM": 1,
+        "@SP ID @NONE": 2,
+        "ID @NONE ->*": 1,
+        "@NONE ->* @NONE": 1,
+        "->* @NONE ID": 1,
+        "@NONE ID @NONE": 2,
+        "ID @NONE ;": 2,
+        "ID @NONE ...": 1,
+        "@NONE ... @NONE": 1,
+        "... @NONE ID": 1,
+        "@NONE ; @NONE": 1,
+        "; @NONE }": 1,
+        "int @SP main @NONE (": 1,
+        "@SP main @NONE ( @NONE": 1,
+        "main @NONE ( @NONE )": 1,
+        "@NONE ( @NONE ) @NONE": 1,
+        "( @NONE ) @NONE {": 1,
+        "@NONE ) @NONE { @NONE": 1,
+        ") @NONE { @NONE ID": 1,
+        "@NONE { @NONE ID @SP": 1,
+        "{ @NONE ID @SP +=": 1,
+        "@NONE ID @SP += @SP": 1,
+        "ID @SP += @SP NUM": 1,
+        "@SP += @SP NUM @NONE": 1,
+        "+= @SP NUM @NONE ;": 1,
+        "@SP NUM @NONE ; @SP": 3,
+        "NUM @NONE ; @SP ID": 3,
+        "@NONE ; @SP ID @SP": 2,
+        "; @SP ID @SP =": 1,
+        "@SP ID @SP = @SP": 1,
+        "ID @SP = @SP NUM": 1,
+        "@SP = @SP NUM @NONE": 1,
+        "= @SP NUM @NONE ;": 1,
+        "; @SP ID @SP >>=": 1,
+        "@SP ID @SP >>= @SP": 1,
+        "ID @SP >>= @SP NUM": 1,
+        "@SP >>= @SP NUM @NONE": 1,
+        ">>= @SP NUM @NONE ;": 1,
+        "@NONE ; @SP ID @NONE": 2,
+        "; @SP ID @NONE ->*": 1,
+        "@SP ID @NONE ->* @NONE": 1,
+        "ID @NONE ->* @NONE ID": 1,
+        "@NONE ->* @NONE ID @NONE": 1,
+        "->* @NONE ID @NONE ;": 1,
+        "@NONE ID @NONE ; @SP": 1,
+        "ID @NONE ; @SP ID": 1,
+        "; @SP ID @NONE ...": 1,
+        "@SP ID @NONE ... @NONE": 1,
+        "ID @NONE ... @NONE ID": 1,
+        "@NONE ... @NONE ID @NONE": 1,
+        "... @NONE ID @NONE ;": 1,
+        "@NONE ID @NONE ; @NONE": 1,
+        "ID @NONE ; @NONE }": 1
+      },
+      "lexical": {
+        "int main": 1,
+        "main (": 1,
+        "( )": 1,
+        ") {": 1,
+        "{ ID": 1,
+        "ID +=": 1,
+        "+= NUM": 1,
+        "NUM ;": 3,
+        "; ID": 4,
+        "ID =": 1,
+        "= NUM": 1,
+        "ID >>=": 1,
+        ">>= NUM": 1,
+        "ID ->*": 1,
+        "->* ID": 1,
+        "ID ;": 2,
+        "ID ...": 1,
+        "... ID": 1,
+        "; }": 1,
+        "int main (": 1,
+        "main ( )": 1,
+        "( ) {": 1,
+        ") { ID": 1,
+        "{ ID +=": 1,
+        "ID += NUM": 1,
+        "+= NUM ;": 1,
+        "NUM ; ID": 3,
+        "; ID =": 1,
+        "ID = NUM": 1,
+        "= NUM ;": 1,
+        "; ID >>=": 1,
+        "ID >>= NUM": 1,
+        ">>= NUM ;": 1,
+        "; ID ->*": 1,
+        "ID ->* ID": 1,
+        "->* ID ;": 1,
+        "ID ; ID": 1,
+        "; ID ...": 1,
+        "ID ... ID": 1,
+        "... ID ;": 1,
+        "ID ; }": 1
+      },
+      "names": {
+        "a": 1,
+        "b": 1,
+        "x": 1,
+        "y": 1,
+        "z": 1,
+        "p": 1,
+        "q": 1
+      },
+      "headers": {},
+      "size": 26
+    }
+  },
+  {
+    "name": "fixture-5",
+    "code": "int main(){puts(\"/*not a comment*/\");return 0;}\n",
+    "expected": {
+      "profiles": {
+        "indent": {
+          "none": 1
+        },
+        "before:(": {
+          "NONE": 2
+        },
+        "before:)": {
+          "NONE": 2
+        },
+        "after:(": {
+          "NONE": 2
+        },
+        "before:{": {
+          "NONE": 1
+        },
+        "after:)": {
+          "NONE": 2
+        },
+        "after:{": {
+          "NONE": 1
+        },
+        "call_paren": {
+          "NONE": 1
+        },
+        "before:;": {
+          "NONE": 2
+        },
+        "after:;": {
+          "NONE": 2
+        },
+        "before:}": {
+          "NONE": 1
+        }
+      },
+      "grams": {
+        "int @SP main": 1,
+        "@SP main @NONE": 1,
+        "main @NONE (": 1,
+        "@NONE ( @NONE": 2,
+        "( @NONE )": 1,
+        "@NONE ) @NONE": 2,
+        ") @NONE {": 1,
+        "@NONE { @NONE": 1,
+        "{ @NONE ID": 1,
+        "@NONE ID @NONE": 1,
+        "ID @NONE (": 1,
+        "( @NONE STR": 1,
+        "@NONE STR @NONE": 1,
+        "STR @NONE )": 1,
+        ") @NONE ;": 1,
+        "@NONE ; @NONE": 2,
+        "; @NONE return": 1,
+        "@NONE return @SP": 1,
+        "return @SP NUM": 1,
+        "@SP NUM @NONE": 1,
+        "NUM @NONE ;": 1,
+        "; @NONE }": 1,
+        "int @SP main @NONE (": 1,
+        "@SP main @NONE ( @NONE": 1,
+        "main @NONE ( @NONE )": 1,
+        "@NONE ( @NONE ) @NONE": 1,
+        "( @NONE ) @NONE {": 1,
+        "@NONE ) @NONE { @NONE": 1,
+        ") @NONE { @NONE ID": 1,
+        "@NONE { @NONE ID @NONE": 1,
+        "{ @NONE ID @NONE (": 1,
+        "@NONE ID @NONE ( @NONE": 1,
+        "ID @NONE ( @NONE STR": 1,
+        "@NONE ( @NONE STR @NONE": 1,
+        "( @NONE STR @NONE )": 1,
+        "@NONE STR @NONE ) @NONE": 1,
+        "STR @NONE ) @NONE ;": 1,
+        "@NONE ) @NONE ; @NONE": 1,
+        ") @NONE ; @NONE return": 1,
+        "@NONE ; @NONE return @SP": 1,
+        "; @NONE return @SP NUM": 1,
+        "@NONE return @SP NUM @NONE": 1,
+        "return @SP NUM @NONE ;": 1,
+        "@SP NUM @NONE ; @NONE": 1,
+        "NUM @NONE ; @NONE }": 1
+      },
+      "lexical": {
+        "int main": 1,
+        "main (": 1,
+        "( )": 1,
+        ") {": 1,
+        "{ ID": 1,
+        "ID (": 1,
+        "( STR": 1,
+        "STR )": 1,
+        ") ;": 1,
+        "; return": 1,
+        "return NUM": 1,
+        "NUM ;": 1,
+        "; }": 1,
+        "int main (": 1,
+        "main ( )": 1,
+        "( ) {": 1,
+        ") { ID": 1,
+        "{ ID (": 1,
+        "ID ( STR": 1,
+        "( STR )": 1,
+        "STR ) ;": 1,
+        ") ; return": 1,
+        "; return NUM": 1,
+        "return NUM ;": 1,
+        "NUM ; }": 1
+      },
+      "names": {
+        "puts": 1
+      },
+      "headers": {},
+      "size": 14
+    }
+  },
+  {
+    "name": "fixture-6",
+    "code": "int main(){ // trailing\n  int a = 1;\n\n  return a;\n}\r\n",
+    "expected": {
+      "profiles": {
+        "indent": {
+          "none": 2,
+          "space": 2
+        },
+        "before:(": {
+          "NONE": 1
+        },
+        "before:)": {
+          "NONE": 1
+        },
+        "after:(": {
+          "NONE": 1
+        },
+        "before:{": {
+          "NONE": 1
+        },
+        "after:)": {
+          "NONE": 1
+        },
+        "indent_unit": {
+          "2": 2
+        },
+        "after:{": {
+          "NL": 1
+        },
+        "type_identifier": {
+          "SP": 1
+        },
+        "before:=": {
+          "SP": 1
+        },
+        "operator_pair:=": {
+          "SP/SP": 1
+        },
+        "after:=": {
+          "SP": 1
+        },
+        "before:;": {
+          "NONE": 2
+        },
+        "after:;": {
+          "NL": 2
+        },
+        "before:}": {
+          "NL": 1
+        }
+      },
+      "grams": {
+        "int @SP main": 1,
+        "@SP main @NONE": 1,
+        "main @NONE (": 1,
+        "@NONE ( @NONE": 1,
+        "( @NONE )": 1,
+        "@NONE ) @NONE": 1,
+        ") @NONE {": 1,
+        "@NONE { @NL": 1,
+        "{ @NL int": 1,
+        "@NL int @SP": 1,
+        "int @SP ID": 1,
+        "@SP ID @SP": 1,
+        "ID @SP =": 1,
+        "@SP = @SP": 1,
+        "= @SP NUM": 1,
+        "@SP NUM @NONE": 1,
+        "NUM @NONE ;": 1,
+        "@NONE ; @NL": 2,
+        "; @NL return": 1,
+        "@NL return @SP": 1,
+        "return @SP ID": 1,
+        "@SP ID @NONE": 1,
+        "ID @NONE ;": 1,
+        "; @NL }": 1,
+        "int @SP main @NONE (": 1,
+        "@SP main @NONE ( @NONE": 1,
+        "main @NONE ( @NONE )": 1,
+        "@NONE ( @NONE ) @NONE": 1,
+        "( @NONE ) @NONE {": 1,
+        "@NONE ) @NONE { @NL": 1,
+        ") @NONE { @NL int": 1,
+        "@NONE { @NL int @SP": 1,
+        "{ @NL int @SP ID": 1,
+        "@NL int @SP ID @SP": 1,
+        "int @SP ID @SP =": 1,
+        "@SP ID @SP = @SP": 1,
+        "ID @SP = @SP NUM": 1,
+        "@SP = @SP NUM @NONE": 1,
+        "= @SP NUM @NONE ;": 1,
+        "@SP NUM @NONE ; @NL": 1,
+        "NUM @NONE ; @NL return": 1,
+        "@NONE ; @NL return @SP": 1,
+        "; @NL return @SP ID": 1,
+        "@NL return @SP ID @NONE": 1,
+        "return @SP ID @NONE ;": 1,
+        "@SP ID @NONE ; @NL": 1,
+        "ID @NONE ; @NL }": 1
+      },
+      "lexical": {
+        "int main": 1,
+        "main (": 1,
+        "( )": 1,
+        ") {": 1,
+        "{ int": 1,
+        "int ID": 1,
+        "ID =": 1,
+        "= NUM": 1,
+        "NUM ;": 1,
+        "; return": 1,
+        "return ID": 1,
+        "ID ;": 1,
+        "; }": 1,
+        "int main (": 1,
+        "main ( )": 1,
+        "( ) {": 1,
+        ") { int": 1,
+        "{ int ID": 1,
+        "int ID =": 1,
+        "ID = NUM": 1,
+        "= NUM ;": 1,
+        "NUM ; return": 1,
+        "; return ID": 1,
+        "return ID ;": 1,
+        "ID ; }": 1
+      },
+      "names": {
+        "a": 2
+      },
+      "headers": {},
+      "size": 14
+    }
+  },
+  {
+    "name": "fixture-7",
+    "code": "int main(){int * p=&x; if(x){++x;}else{x--;}while(x>0)x--;}\n",
+    "expected": {
+      "profiles": {
+        "indent": {
+          "none": 1
+        },
+        "before:(": {
+          "NONE": 3
+        },
+        "before:)": {
+          "NONE": 3
+        },
+        "after:(": {
+          "NONE": 3
+        },
+        "before:{": {
+          "NONE": 3
+        },
+        "after:)": {
+          "NONE": 3
+        },
+        "after:{": {
+          "NONE": 3
+        },
+        "before:*": {
+          "SP": 1
+        },
+        "operator_pair:*": {
+          "SP/SP": 1
+        },
+        "after:*": {
+          "SP": 1
+        },
+        "before:=": {
+          "NONE": 1
+        },
+        "operator_pair:=": {
+          "NONE/NONE": 1
+        },
+        "before:&": {
+          "NONE": 1
+        },
+        "after:=": {
+          "NONE": 1
+        },
+        "operator_pair:&": {
+          "NONE/NONE": 1
+        },
+        "after:&": {
+          "NONE": 1
+        },
+        "before:;": {
+          "NONE": 4
+        },
+        "after:;": {
+          "SP": 1,
+          "NONE": 3
+        },
+        "control:;:if": {
+          "SP": 1
+        },
+        "control:if:(": {
+          "NONE": 1
+        },
+        "before:++": {
+          "NONE": 1
+        },
+        "operator_pair:++": {
+          "NONE/NONE": 1
+        },
+        "after:++": {
+          "NONE": 1
+        },
+        "before:}": {
+          "NONE": 3
+        },
+        "after:}": {
+          "NONE": 2
+        },
+        "before:--": {
+          "NONE": 2
+        },
+        "operator_pair:--": {
+          "NONE/NONE": 2
+        },
+        "after:--": {
+          "NONE": 2
+        },
+        "control:}:while": {
+          "NONE": 1
+        },
+        "control:while:(": {
+          "NONE": 1
+        },
+        "before:>": {
+          "NONE": 1
+        },
+        "operator_pair:>": {
+          "NONE/NONE": 1
+        },
+        "after:>": {
+          "NONE": 1
+        }
+      },
+      "grams": {
+        "int @SP main": 1,
+        "@SP main @NONE": 1,
+        "main @NONE (": 1,
+        "@NONE ( @NONE": 3,
+        "( @NONE )": 1,
+        "@NONE ) @NONE": 3,
+        ") @NONE {": 2,
+        "@NONE { @NONE": 3,
+        "{ @NONE int": 1,
+        "@NONE int @SP": 1,
+        "int @SP *": 1,
+        "@SP * @SP": 1,
+        "* @SP ID": 1,
+        "@SP ID @NONE": 1,
+        "ID @NONE =": 1,
+        "@NONE = @NONE": 1,
+        "= @NONE &": 1,
+        "@NONE & @NONE": 1,
+        "& @NONE ID": 1,
+        "@NONE ID @NONE": 6,
+        "ID @NONE ;": 2,
+        "@NONE ; @SP": 1,
+        "; @SP if": 1,
+        "@SP if @NONE": 1,
+        "if @NONE (": 1,
+        "( @NONE ID": 2,
+        "ID @NONE )": 1,
+        "{ @NONE ++": 1,
+        "@NONE ++ @NONE": 1,
+        "++ @NONE ID": 1,
+        "@NONE ; @NONE": 3,
+        "; @NONE }": 3,
+        "@NONE } @NONE": 2,
+        "} @NONE else": 1,
+        "@NONE else @NONE": 1,
+        "else @NONE {": 1,
+        "{ @NONE ID": 1,
+        "ID @NONE --": 2,
+        "@NONE -- @NONE": 2,
+        "-- @NONE ;": 2,
+        "} @NONE while": 1,
+        "@NONE while @NONE": 1,
+        "while @NONE (": 1,
+        "ID @NONE >": 1,
+        "@NONE > @NONE": 1,
+        "> @NONE NUM": 1,
+        "@NONE NUM @NONE": 1,
+        "NUM @NONE )": 1,
+        ") @NONE ID": 1,
+        "int @SP main @NONE (": 1,
+        "@SP main @NONE ( @NONE": 1,
+        "main @NONE ( @NONE )": 1,
+        "@NONE ( @NONE ) @NONE": 1,
+        "( @NONE ) @NONE {": 1,
+        "@NONE ) @NONE { @NONE": 2,
+        ") @NONE { @NONE int": 1,
+        "@NONE { @NONE int @SP": 1,
+        "{ @NONE int @SP *": 1,
+        "@NONE int @SP * @SP": 1,
+        "int @SP * @SP ID": 1,
+        "@SP * @SP ID @NONE": 1,
+        "* @SP ID @NONE =": 1,
+        "@SP ID @NONE = @NONE": 1,
+        "ID @NONE = @NONE &": 1,
+        "@NONE = @NONE & @NONE": 1,
+        "= @NONE & @NONE ID": 1,
+        "@NONE & @NONE ID @NONE": 1,
+        "& @NONE ID @NONE ;": 1,
+        "@NONE ID @NONE ; @SP": 1,
+        "ID @NONE ; @SP if": 1,
+        "@NONE ; @SP if @NONE": 1,
+        "; @SP if @NONE (": 1,
+        "@SP if @NONE ( @NONE": 1,
+        "if @NONE ( @NONE ID": 1,
+        "@NONE ( @NONE ID @NONE": 2,
+        "( @NONE ID @NONE )": 1,
+        "@NONE ID @NONE ) @NONE": 1,
+        "ID @NONE ) @NONE {": 1,
+        ") @NONE { @NONE ++": 1,
+        "@NONE { @NONE ++ @NONE": 1,
+        "{ @NONE ++ @NONE ID": 1,
+        "@NONE ++ @NONE ID @NONE": 1,
+        "++ @NONE ID @NONE ;": 1,
+        "@NONE ID @NONE ; @NONE": 1,
+        "ID @NONE ; @NONE }": 1,
+        "@NONE ; @NONE } @NONE": 2,
+        "; @NONE } @NONE else": 1,
+        "@NONE } @NONE else @NONE": 1,
+        "} @NONE else @NONE {": 1,
+        "@NONE else @NONE { @NONE": 1,
+        "else @NONE { @NONE ID": 1,
+        "@NONE { @NONE ID @NONE": 1,
+        "{ @NONE ID @NONE --": 1,
+        "@NONE ID @NONE -- @NONE": 2,
+        "ID @NONE -- @NONE ;": 2,
+        "@NONE -- @NONE ; @NONE": 2,
+        "-- @NONE ; @NONE }": 2,
+        "; @NONE } @NONE while": 1,
+        "@NONE } @NONE while @NONE": 1,
+        "} @NONE while @NONE (": 1,
+        "@NONE while @NONE ( @NONE": 1,
+        "while @NONE ( @NONE ID": 1,
+        "( @NONE ID @NONE >": 1,
+        "@NONE ID @NONE > @NONE": 1,
+        "ID @NONE > @NONE NUM": 1,
+        "@NONE > @NONE NUM @NONE": 1,
+        "> @NONE NUM @NONE )": 1,
+        "@NONE NUM @NONE ) @NONE": 1,
+        "NUM @NONE ) @NONE ID": 1,
+        "@NONE ) @NONE ID @NONE": 1,
+        ") @NONE ID @NONE --": 1
+      },
+      "lexical": {
+        "int main": 1,
+        "main (": 1,
+        "( )": 1,
+        ") {": 2,
+        "{ int": 1,
+        "int *": 1,
+        "* ID": 1,
+        "ID =": 1,
+        "= &": 1,
+        "& ID": 1,
+        "ID ;": 2,
+        "; if": 1,
+        "if (": 1,
+        "( ID": 2,
+        "ID )": 1,
+        "{ ++": 1,
+        "++ ID": 1,
+        "; }": 3,
+        "} else": 1,
+        "else {": 1,
+        "{ ID": 1,
+        "ID --": 2,
+        "-- ;": 2,
+        "} while": 1,
+        "while (": 1,
+        "ID >": 1,
+        "> NUM": 1,
+        "NUM )": 1,
+        ") ID": 1,
+        "int main (": 1,
+        "main ( )": 1,
+        "( ) {": 1,
+        ") { int": 1,
+        "{ int *": 1,
+        "int * ID": 1,
+        "* ID =": 1,
+        "ID = &": 1,
+        "= & ID": 1,
+        "& ID ;": 1,
+        "ID ; if": 1,
+        "; if (": 1,
+        "if ( ID": 1,
+        "( ID )": 1,
+        "ID ) {": 1,
+        ") { ++": 1,
+        "{ ++ ID": 1,
+        "++ ID ;": 1,
+        "ID ; }": 1,
+        "; } else": 1,
+        "} else {": 1,
+        "else { ID": 1,
+        "{ ID --": 1,
+        "ID -- ;": 2,
+        "-- ; }": 2,
+        "; } while": 1,
+        "} while (": 1,
+        "while ( ID": 1,
+        "( ID >": 1,
+        "ID > NUM": 1,
+        "> NUM )": 1,
+        "NUM ) ID": 1,
+        ") ID --": 1
+      },
+      "names": {
+        "p": 1,
+        "x": 6
+      },
+      "headers": {},
+      "size": 37
+    }
+  },
+  {
+    "name": "fixture-8",
+    "code": "/*!!@@##$$%%^^&&**((  ))   [[ ]] {{ }} ,, ;;*/int main(){return 0;}",
+    "expected": {
+      "profiles": {
+        "before:(": {
+          "NONE": 1
+        },
+        "before:)": {
+          "NONE": 1
+        },
+        "after:(": {
+          "NONE": 1
+        },
+        "before:{": {
+          "NONE": 1
+        },
+        "after:)": {
+          "NONE": 1
+        },
+        "after:{": {
+          "NONE": 1
+        },
+        "before:;": {
+          "NONE": 1
+        },
+        "before:}": {
+          "NONE": 1
+        },
+        "after:;": {
+          "NONE": 1
+        }
+      },
+      "grams": {
+        "int @SP main": 1,
+        "@SP main @NONE": 1,
+        "main @NONE (": 1,
+        "@NONE ( @NONE": 1,
+        "( @NONE )": 1,
+        "@NONE ) @NONE": 1,
+        ") @NONE {": 1,
+        "@NONE { @NONE": 1,
+        "{ @NONE return": 1,
+        "@NONE return @SP": 1,
+        "return @SP NUM": 1,
+        "@SP NUM @NONE": 1,
+        "NUM @NONE ;": 1,
+        "@NONE ; @NONE": 1,
+        "; @NONE }": 1,
+        "int @SP main @NONE (": 1,
+        "@SP main @NONE ( @NONE": 1,
+        "main @NONE ( @NONE )": 1,
+        "@NONE ( @NONE ) @NONE": 1,
+        "( @NONE ) @NONE {": 1,
+        "@NONE ) @NONE { @NONE": 1,
+        ") @NONE { @NONE return": 1,
+        "@NONE { @NONE return @SP": 1,
+        "{ @NONE return @SP NUM": 1,
+        "@NONE return @SP NUM @NONE": 1,
+        "return @SP NUM @NONE ;": 1,
+        "@SP NUM @NONE ; @NONE": 1,
+        "NUM @NONE ; @NONE }": 1
+      },
+      "lexical": {
+        "int main": 1,
+        "main (": 1,
+        "( )": 1,
+        ") {": 1,
+        "{ return": 1,
+        "return NUM": 1,
+        "NUM ;": 1,
+        "; }": 1,
+        "int main (": 1,
+        "main ( )": 1,
+        "( ) {": 1,
+        ") { return": 1,
+        "{ return NUM": 1,
+        "return NUM ;": 1,
+        "NUM ; }": 1
+      },
+      "names": {},
+      "headers": {},
+      "size": 9
+    }
+  },
+  {
+    "name": "fixture-9",
+    "code": "\t\tint main()\r\n\t{\r\n\t\treturn 0;\t\r\n\t}\r\n",
+    "expected": {
+      "profiles": {
+        "indent": {
+          "tab": 4
+        },
+        "indent_unit": {
+          "0": 4
+        },
+        "before:(": {
+          "NONE": 1
+        },
+        "before:)": {
+          "NONE": 1
+        },
+        "after:(": {
+          "NONE": 1
+        },
+        "before:{": {
+          "NL": 1
+        },
+        "after:)": {
+          "NL": 1
+        },
+        "after:{": {
+          "NL": 1
+        },
+        "before:;": {
+          "NONE": 1
+        },
+        "before:}": {
+          "NL": 1
+        },
+        "after:;": {
+          "NL": 1
+        }
+      },
+      "grams": {
+        "int @SP main": 1,
+        "@SP main @NONE": 1,
+        "main @NONE (": 1,
+        "@NONE ( @NONE": 1,
+        "( @NONE )": 1,
+        "@NONE ) @NL": 1,
+        ") @NL {": 1,
+        "@NL { @NL": 1,
+        "{ @NL return": 1,
+        "@NL return @SP": 1,
+        "return @SP NUM": 1,
+        "@SP NUM @NONE": 1,
+        "NUM @NONE ;": 1,
+        "@NONE ; @NL": 1,
+        "; @NL }": 1,
+        "int @SP main @NONE (": 1,
+        "@SP main @NONE ( @NONE": 1,
+        "main @NONE ( @NONE )": 1,
+        "@NONE ( @NONE ) @NL": 1,
+        "( @NONE ) @NL {": 1,
+        "@NONE ) @NL { @NL": 1,
+        ") @NL { @NL return": 1,
+        "@NL { @NL return @SP": 1,
+        "{ @NL return @SP NUM": 1,
+        "@NL return @SP NUM @NONE": 1,
+        "return @SP NUM @NONE ;": 1,
+        "@SP NUM @NONE ; @NL": 1,
+        "NUM @NONE ; @NL }": 1
+      },
+      "lexical": {
+        "int main": 1,
+        "main (": 1,
+        "( )": 1,
+        ") {": 1,
+        "{ return": 1,
+        "return NUM": 1,
+        "NUM ;": 1,
+        "; }": 1,
+        "int main (": 1,
+        "main ( )": 1,
+        "( ) {": 1,
+        ") { return": 1,
+        "{ return NUM": 1,
+        "return NUM ;": 1,
+        "NUM ; }": 1
+      },
+      "names": {},
+      "headers": {},
+      "size": 9
+    }
+  },
+  {
+    "name": "fixture-10",
+    "code": "int main(){auto s=R\"xy(int x = 1;)xy\"; auto t=R\"tag(R\"inner\")tag\";return 0;}",
+    "expected": {
+      "profiles": {
+        "indent": {
+          "none": 1
+        },
+        "before:(": {
+          "NONE": 1
+        },
+        "before:)": {
+          "NONE": 1
+        },
+        "after:(": {
+          "NONE": 1
+        },
+        "before:{": {
+          "NONE": 1
+        },
+        "after:)": {
+          "NONE": 1
+        },
+        "after:{": {
+          "NONE": 1
+        },
+        "before:=": {
+          "NONE": 2
+        },
+        "operator_pair:=": {
+          "NONE/NONE": 2
+        },
+        "after:=": {
+          "NONE": 2
+        },
+        "before:;": {
+          "NONE": 3
+        },
+        "after:;": {
+          "SP": 1,
+          "NONE": 2
+        },
+        "before:}": {
+          "NONE": 1
+        }
+      },
+      "grams": {
+        "int @SP main": 1,
+        "@SP main @NONE": 1,
+        "main @NONE (": 1,
+        "@NONE ( @NONE": 1,
+        "( @NONE )": 1,
+        "@NONE ) @NONE": 1,
+        ") @NONE {": 1,
+        "@NONE { @NONE": 1,
+        "{ @NONE auto": 1,
+        "@NONE auto @SP": 1,
+        "auto @SP ID": 2,
+        "@SP ID @NONE": 2,
+        "ID @NONE =": 2,
+        "@NONE = @NONE": 2,
+        "= @NONE STR": 2,
+        "@NONE STR @NONE": 2,
+        "STR @NONE ;": 2,
+        "@NONE ; @SP": 1,
+        "; @SP auto": 1,
+        "@SP auto @SP": 1,
+        "@NONE ; @NONE": 2,
+        "; @NONE return": 1,
+        "@NONE return @SP": 1,
+        "return @SP NUM": 1,
+        "@SP NUM @NONE": 1,
+        "NUM @NONE ;": 1,
+        "; @NONE }": 1,
+        "int @SP main @NONE (": 1,
+        "@SP main @NONE ( @NONE": 1,
+        "main @NONE ( @NONE )": 1,
+        "@NONE ( @NONE ) @NONE": 1,
+        "( @NONE ) @NONE {": 1,
+        "@NONE ) @NONE { @NONE": 1,
+        ") @NONE { @NONE auto": 1,
+        "@NONE { @NONE auto @SP": 1,
+        "{ @NONE auto @SP ID": 1,
+        "@NONE auto @SP ID @NONE": 1,
+        "auto @SP ID @NONE =": 2,
+        "@SP ID @NONE = @NONE": 2,
+        "ID @NONE = @NONE STR": 2,
+        "@NONE = @NONE STR @NONE": 2,
+        "= @NONE STR @NONE ;": 2,
+        "@NONE STR @NONE ; @SP": 1,
+        "STR @NONE ; @SP auto": 1,
+        "@NONE ; @SP auto @SP": 1,
+        "; @SP auto @SP ID": 1,
+        "@SP auto @SP ID @NONE": 1,
+        "@NONE STR @NONE ; @NONE": 1,
+        "STR @NONE ; @NONE return": 1,
+        "@NONE ; @NONE return @SP": 1,
+        "; @NONE return @SP NUM": 1,
+        "@NONE return @SP NUM @NONE": 1,
+        "return @SP NUM @NONE ;": 1,
+        "@SP NUM @NONE ; @NONE": 1,
+        "NUM @NONE ; @NONE }": 1
+      },
+      "lexical": {
+        "int main": 1,
+        "main (": 1,
+        "( )": 1,
+        ") {": 1,
+        "{ auto": 1,
+        "auto ID": 2,
+        "ID =": 2,
+        "= STR": 2,
+        "STR ;": 2,
+        "; auto": 1,
+        "; return": 1,
+        "return NUM": 1,
+        "NUM ;": 1,
+        "; }": 1,
+        "int main (": 1,
+        "main ( )": 1,
+        "( ) {": 1,
+        ") { auto": 1,
+        "{ auto ID": 1,
+        "auto ID =": 2,
+        "ID = STR": 2,
+        "= STR ;": 2,
+        "STR ; auto": 1,
+        "; auto ID": 1,
+        "STR ; return": 1,
+        "; return NUM": 1,
+        "return NUM ;": 1,
+        "NUM ; }": 1
+      },
+      "names": {
+        "s": 1,
+        "t": 1
+      },
+      "headers": {},
+      "size": 19
+    }
+  },
+  {
+    "name": "fixture-11",
+    "code": "int main(){char c='\\'';char d='\\n';const char*s=\"a\\\"b\";return(c+d+s[0]);}",
+    "expected": {
+      "profiles": {
+        "indent": {
+          "none": 1
+        },
+        "before:(": {
+          "NONE": 2
+        },
+        "before:)": {
+          "NONE": 2
+        },
+        "after:(": {
+          "NONE": 2
+        },
+        "before:{": {
+          "NONE": 1
+        },
+        "after:)": {
+          "NONE": 2
+        },
+        "after:{": {
+          "NONE": 1
+        },
+        "type_identifier": {
+          "SP": 2
+        },
+        "before:=": {
+          "NONE": 3
+        },
+        "operator_pair:=": {
+          "NONE/NONE": 3
+        },
+        "after:=": {
+          "NONE": 3
+        },
+        "before:;": {
+          "NONE": 4
+        },
+        "after:;": {
+          "NONE": 4
+        },
+        "before:*": {
+          "NONE": 1
+        },
+        "operator_pair:*": {
+          "NONE/NONE": 1
+        },
+        "after:*": {
+          "NONE": 1
+        },
+        "before:+": {
+          "NONE": 2
+        },
+        "operator_pair:+": {
+          "NONE/NONE": 2
+        },
+        "after:+": {
+          "NONE": 2
+        },
+        "before:[": {
+          "NONE": 1
+        },
+        "after:[": {
+          "NONE": 1
+        },
+        "before:]": {
+          "NONE": 1
+        },
+        "after:]": {
+          "NONE": 1
+        },
+        "before:}": {
+          "NONE": 1
+        }
+      },
+      "grams": {
+        "int @SP main": 1,
+        "@SP main @NONE": 1,
+        "main @NONE (": 1,
+        "@NONE ( @NONE": 2,
+        "( @NONE )": 1,
+        "@NONE ) @NONE": 2,
+        ") @NONE {": 1,
+        "@NONE { @NONE": 1,
+        "{ @NONE char": 1,
+        "@NONE char @SP": 2,
+        "char @SP ID": 2,
+        "@SP ID @NONE": 2,
+        "ID @NONE =": 3,
+        "@NONE = @NONE": 3,
+        "= @NONE STR": 3,
+        "@NONE STR @NONE": 3,
+        "STR @NONE ;": 3,
+        "@NONE ; @NONE": 4,
+        "; @NONE char": 1,
+        "; @NONE const": 1,
+        "@NONE const @SP": 1,
+        "const @SP char": 1,
+        "@SP char @NONE": 1,
+        "char @NONE *": 1,
+        "@NONE * @NONE": 1,
+        "* @NONE ID": 1,
+        "@NONE ID @NONE": 4,
+        "; @NONE return": 1,
+        "@NONE return @NONE": 1,
+        "return @NONE (": 1,
+        "( @NONE ID": 1,
+        "ID @NONE +": 2,
+        "@NONE + @NONE": 2,
+        "+ @NONE ID": 2,
+        "ID @NONE [": 1,
+        "@NONE [ @NONE": 1,
+        "[ @NONE NUM": 1,
+        "@NONE NUM @NONE": 1,
+        "NUM @NONE ]": 1,
+        "@NONE ] @NONE": 1,
+        "] @NONE )": 1,
+        ") @NONE ;": 1,
+        "; @NONE }": 1,
+        "int @SP main @NONE (": 1,
+        "@SP main @NONE ( @NONE": 1,
+        "main @NONE ( @NONE )": 1,
+        "@NONE ( @NONE ) @NONE": 1,
+        "( @NONE ) @NONE {": 1,
+        "@NONE ) @NONE { @NONE": 1,
+        ") @NONE { @NONE char": 1,
+        "@NONE { @NONE char @SP": 1,
+        "{ @NONE char @SP ID": 1,
+        "@NONE char @SP ID @NONE": 2,
+        "char @SP ID @NONE =": 2,
+        "@SP ID @NONE = @NONE": 2,
+        "ID @NONE = @NONE STR": 3,
+        "@NONE = @NONE STR @NONE": 3,
+        "= @NONE STR @NONE ;": 3,
+        "@NONE STR @NONE ; @NONE": 3,
+        "STR @NONE ; @NONE char": 1,
+        "@NONE ; @NONE char @SP": 1,
+        "; @NONE char @SP ID": 1,
+        "STR @NONE ; @NONE const": 1,
+        "@NONE ; @NONE const @SP": 1,
+        "; @NONE const @SP char": 1,
+        "@NONE const @SP char @NONE": 1,
+        "const @SP char @NONE *": 1,
+        "@SP char @NONE * @NONE": 1,
+        "char @NONE * @NONE ID": 1,
+        "@NONE * @NONE ID @NONE": 1,
+        "* @NONE ID @NONE =": 1,
+        "@NONE ID @NONE = @NONE": 1,
+        "STR @NONE ; @NONE return": 1,
+        "@NONE ; @NONE return @NONE": 1,
+        "; @NONE return @NONE (": 1,
+        "@NONE return @NONE ( @NONE": 1,
+        "return @NONE ( @NONE ID": 1,
+        "@NONE ( @NONE ID @NONE": 1,
+        "( @NONE ID @NONE +": 1,
+        "@NONE ID @NONE + @NONE": 2,
+        "ID @NONE + @NONE ID": 2,
+        "@NONE + @NONE ID @NONE": 2,
+        "+ @NONE ID @NONE +": 1,
+        "+ @NONE ID @NONE [": 1,
+        "@NONE ID @NONE [ @NONE": 1,
+        "ID @NONE [ @NONE NUM": 1,
+        "@NONE [ @NONE NUM @NONE": 1,
+        "[ @NONE NUM @NONE ]": 1,
+        "@NONE NUM @NONE ] @NONE": 1,
+        "NUM @NONE ] @NONE )": 1,
+        "@NONE ] @NONE ) @NONE": 1,
+        "] @NONE ) @NONE ;": 1,
+        "@NONE ) @NONE ; @NONE": 1,
+        ") @NONE ; @NONE }": 1
+      },
+      "lexical": {
+        "int main": 1,
+        "main (": 1,
+        "( )": 1,
+        ") {": 1,
+        "{ char": 1,
+        "char ID": 2,
+        "ID =": 3,
+        "= STR": 3,
+        "STR ;": 3,
+        "; char": 1,
+        "; const": 1,
+        "const char": 1,
+        "char *": 1,
+        "* ID": 1,
+        "; return": 1,
+        "return (": 1,
+        "( ID": 1,
+        "ID +": 2,
+        "+ ID": 2,
+        "ID [": 1,
+        "[ NUM": 1,
+        "NUM ]": 1,
+        "] )": 1,
+        ") ;": 1,
+        "; }": 1,
+        "int main (": 1,
+        "main ( )": 1,
+        "( ) {": 1,
+        ") { char": 1,
+        "{ char ID": 1,
+        "char ID =": 2,
+        "ID = STR": 3,
+        "= STR ;": 3,
+        "STR ; char": 1,
+        "; char ID": 1,
+        "STR ; const": 1,
+        "; const char": 1,
+        "const char *": 1,
+        "char * ID": 1,
+        "* ID =": 1,
+        "STR ; return": 1,
+        "; return (": 1,
+        "return ( ID": 1,
+        "( ID +": 1,
+        "ID + ID": 2,
+        "+ ID +": 1,
+        "+ ID [": 1,
+        "ID [ NUM": 1,
+        "[ NUM ]": 1,
+        "NUM ] )": 1,
+        "] ) ;": 1,
+        ") ; }": 1
+      },
+      "names": {
+        "c": 2,
+        "d": 2,
+        "s": 2
+      },
+      "headers": {},
+      "size": 35
+    }
+  },
+  {
+    "name": "fixture-12",
+    "code": "#define M(x) \\\n  ((x)+1)\n#include<cstdio>\nint main(){return M(1);}\n",
+    "expected": {
+      "profiles": {
+        "indent": {
+          "none": 1
+        },
+        "before:(": {
+          "NONE": 2
+        },
+        "before:)": {
+          "NONE": 2
+        },
+        "after:(": {
+          "NONE": 2
+        },
+        "before:{": {
+          "NONE": 1
+        },
+        "after:)": {
+          "NONE": 2
+        },
+        "after:{": {
+          "NONE": 1
+        },
+        "call_paren": {
+          "NONE": 1
+        },
+        "before:;": {
+          "NONE": 1
+        },
+        "before:}": {
+          "NONE": 1
+        },
+        "after:;": {
+          "NONE": 1
+        }
+      },
+      "grams": {
+        "int @SP main": 1,
+        "@SP main @NONE": 1,
+        "main @NONE (": 1,
+        "@NONE ( @NONE": 2,
+        "( @NONE )": 1,
+        "@NONE ) @NONE": 2,
+        ") @NONE {": 1,
+        "@NONE { @NONE": 1,
+        "{ @NONE return": 1,
+        "@NONE return @SP": 1,
+        "return @SP ID": 1,
+        "@SP ID @NONE": 1,
+        "ID @NONE (": 1,
+        "( @NONE NUM": 1,
+        "@NONE NUM @NONE": 1,
+        "NUM @NONE )": 1,
+        ") @NONE ;": 1,
+        "@NONE ; @NONE": 1,
+        "; @NONE }": 1,
+        "int @SP main @NONE (": 1,
+        "@SP main @NONE ( @NONE": 1,
+        "main @NONE ( @NONE )": 1,
+        "@NONE ( @NONE ) @NONE": 1,
+        "( @NONE ) @NONE {": 1,
+        "@NONE ) @NONE { @NONE": 1,
+        ") @NONE { @NONE return": 1,
+        "@NONE { @NONE return @SP": 1,
+        "{ @NONE return @SP ID": 1,
+        "@NONE return @SP ID @NONE": 1,
+        "return @SP ID @NONE (": 1,
+        "@SP ID @NONE ( @NONE": 1,
+        "ID @NONE ( @NONE NUM": 1,
+        "@NONE ( @NONE NUM @NONE": 1,
+        "( @NONE NUM @NONE )": 1,
+        "@NONE NUM @NONE ) @NONE": 1,
+        "NUM @NONE ) @NONE ;": 1,
+        "@NONE ) @NONE ; @NONE": 1,
+        ") @NONE ; @NONE }": 1
+      },
+      "lexical": {
+        "int main": 1,
+        "main (": 1,
+        "( )": 1,
+        ") {": 1,
+        "{ return": 1,
+        "return ID": 1,
+        "ID (": 1,
+        "( NUM": 1,
+        "NUM )": 1,
+        ") ;": 1,
+        "; }": 1,
+        "int main (": 1,
+        "main ( )": 1,
+        "( ) {": 1,
+        ") { return": 1,
+        "{ return ID": 1,
+        "return ID (": 1,
+        "ID ( NUM": 1,
+        "( NUM )": 1,
+        "NUM ) ;": 1,
+        ") ; }": 1
+      },
+      "names": {
+        "M": 1
+      },
+      "headers": {
+        "cstdio": 1
+      },
+      "size": 12
+    }
+  },
+  {
+    "name": "fixture-13",
+    "code": "int main(){a<b<c;x=y==z;!p&&q||r;t^=u;v|=w;n%=2;return 0;}",
+    "expected": {
+      "profiles": {
+        "indent": {
+          "none": 1
+        },
+        "before:(": {
+          "NONE": 1
+        },
+        "before:)": {
+          "NONE": 1
+        },
+        "after:(": {
+          "NONE": 1
+        },
+        "before:{": {
+          "NONE": 1
+        },
+        "after:)": {
+          "NONE": 1
+        },
+        "after:{": {
+          "NONE": 1
+        },
+        "before:<": {
+          "NONE": 2
+        },
+        "operator_pair:<": {
+          "NONE/NONE": 2
+        },
+        "after:<": {
+          "NONE": 2
+        },
+        "before:;": {
+          "NONE": 7
+        },
+        "after:;": {
+          "NONE": 7
+        },
+        "before:=": {
+          "NONE": 1
+        },
+        "operator_pair:=": {
+          "NONE/NONE": 1
+        },
+        "after:=": {
+          "NONE": 1
+        },
+        "before:==": {
+          "NONE": 1
+        },
+        "operator_pair:==": {
+          "NONE/NONE": 1
+        },
+        "after:==": {
+          "NONE": 1
+        },
+        "before:!": {
+          "NONE": 1
+        },
+        "operator_pair:!": {
+          "NONE/NONE": 1
+        },
+        "after:!": {
+          "NONE": 1
+        },
+        "before:&&": {
+          "NONE": 1
+        },
+        "operator_pair:&&": {
+          "NONE/NONE": 1
+        },
+        "after:&&": {
+          "NONE": 1
+        },
+        "before:||": {
+          "NONE": 1
+        },
+        "operator_pair:||": {
+          "NONE/NONE": 1
+        },
+        "after:||": {
+          "NONE": 1
+        },
+        "before:^=": {
+          "NONE": 1
+        },
+        "operator_pair:^=": {
+          "NONE/NONE": 1
+        },
+        "after:^=": {
+          "NONE": 1
+        },
+        "before:|=": {
+          "NONE": 1
+        },
+        "operator_pair:|=": {
+          "NONE/NONE": 1
+        },
+        "after:|=": {
+          "NONE": 1
+        },
+        "before:%=": {
+          "NONE": 1
+        },
+        "operator_pair:%=": {
+          "NONE/NONE": 1
+        },
+        "after:%=": {
+          "NONE": 1
+        },
+        "before:}": {
+          "NONE": 1
+        }
+      },
+      "grams": {
+        "int @SP main": 1,
+        "@SP main @NONE": 1,
+        "main @NONE (": 1,
+        "@NONE ( @NONE": 1,
+        "( @NONE )": 1,
+        "@NONE ) @NONE": 1,
+        ") @NONE {": 1,
+        "@NONE { @NONE": 1,
+        "{ @NONE ID": 1,
+        "@NONE ID @NONE": 14,
+        "ID @NONE <": 2,
+        "@NONE < @NONE": 2,
+        "< @NONE ID": 2,
+        "ID @NONE ;": 5,
+        "@NONE ; @NONE": 7,
+        "; @NONE ID": 4,
+        "ID @NONE =": 1,
+        "@NONE = @NONE": 1,
+        "= @NONE ID": 1,
+        "ID @NONE ==": 1,
+        "@NONE == @NONE": 1,
+        "== @NONE ID": 1,
+        "; @NONE !": 1,
+        "@NONE ! @NONE": 1,
+        "! @NONE ID": 1,
+        "ID @NONE &&": 1,
+        "@NONE && @NONE": 1,
+        "&& @NONE ID": 1,
+        "ID @NONE ||": 1,
+        "@NONE || @NONE": 1,
+        "|| @NONE ID": 1,
+        "ID @NONE ^=": 1,
+        "@NONE ^= @NONE": 1,
+        "^= @NONE ID": 1,
+        "ID @NONE |=": 1,
+        "@NONE |= @NONE": 1,
+        "|= @NONE ID": 1,
+        "ID @NONE %=": 1,
+        "@NONE %= @NONE": 1,
+        "%= @NONE NUM": 1,
+        "@NONE NUM @NONE": 1,
+        "NUM @NONE ;": 2,
+        "; @NONE return": 1,
+        "@NONE return @SP": 1,
+        "return @SP NUM": 1,
+        "@SP NUM @NONE": 1,
+        "; @NONE }": 1,
+        "int @SP main @NONE (": 1,
+        "@SP main @NONE ( @NONE": 1,
+        "main @NONE ( @NONE )": 1,
+        "@NONE ( @NONE ) @NONE": 1,
+        "( @NONE ) @NONE {": 1,
+        "@NONE ) @NONE { @NONE": 1,
+        ") @NONE { @NONE ID": 1,
+        "@NONE { @NONE ID @NONE": 1,
+        "{ @NONE ID @NONE <": 1,
+        "@NONE ID @NONE < @NONE": 2,
+        "ID @NONE < @NONE ID": 2,
+        "@NONE < @NONE ID @NONE": 2,
+        "< @NONE ID @NONE <": 1,
+        "< @NONE ID @NONE ;": 1,
+        "@NONE ID @NONE ; @NONE": 5,
+        "ID @NONE ; @NONE ID": 4,
+        "@NONE ; @NONE ID @NONE": 4,
+        "; @NONE ID @NONE =": 1,
+        "@NONE ID @NONE = @NONE": 1,
+        "ID @NONE = @NONE ID": 1,
+        "@NONE = @NONE ID @NONE": 1,
+        "= @NONE ID @NONE ==": 1,
+        "@NONE ID @NONE == @NONE": 1,
+        "ID @NONE == @NONE ID": 1,
+        "@NONE == @NONE ID @NONE": 1,
+        "== @NONE ID @NONE ;": 1,
+        "ID @NONE ; @NONE !": 1,
+        "@NONE ; @NONE ! @NONE": 1,
+        "; @NONE ! @NONE ID": 1,
+        "@NONE ! @NONE ID @NONE": 1,
+        "! @NONE ID @NONE &&": 1,
+        "@NONE ID @NONE && @NONE": 1,
+        "ID @NONE && @NONE ID": 1,
+        "@NONE && @NONE ID @NONE": 1,
+        "&& @NONE ID @NONE ||": 1,
+        "@NONE ID @NONE || @NONE": 1,
+        "ID @NONE || @NONE ID": 1,
+        "@NONE || @NONE ID @NONE": 1,
+        "|| @NONE ID @NONE ;": 1,
+        "; @NONE ID @NONE ^=": 1,
+        "@NONE ID @NONE ^= @NONE": 1,
+        "ID @NONE ^= @NONE ID": 1,
+        "@NONE ^= @NONE ID @NONE": 1,
+        "^= @NONE ID @NONE ;": 1,
+        "; @NONE ID @NONE |=": 1,
+        "@NONE ID @NONE |= @NONE": 1,
+        "ID @NONE |= @NONE ID": 1,
+        "@NONE |= @NONE ID @NONE": 1,
+        "|= @NONE ID @NONE ;": 1,
+        "; @NONE ID @NONE %=": 1,
+        "@NONE ID @NONE %= @NONE": 1,
+        "ID @NONE %= @NONE NUM": 1,
+        "@NONE %= @NONE NUM @NONE": 1,
+        "%= @NONE NUM @NONE ;": 1,
+        "@NONE NUM @NONE ; @NONE": 1,
+        "NUM @NONE ; @NONE return": 1,
+        "@NONE ; @NONE return @SP": 1,
+        "; @NONE return @SP NUM": 1,
+        "@NONE return @SP NUM @NONE": 1,
+        "return @SP NUM @NONE ;": 1,
+        "@SP NUM @NONE ; @NONE": 1,
+        "NUM @NONE ; @NONE }": 1
+      },
+      "lexical": {
+        "int main": 1,
+        "main (": 1,
+        "( )": 1,
+        ") {": 1,
+        "{ ID": 1,
+        "ID <": 2,
+        "< ID": 2,
+        "ID ;": 5,
+        "; ID": 4,
+        "ID =": 1,
+        "= ID": 1,
+        "ID ==": 1,
+        "== ID": 1,
+        "; !": 1,
+        "! ID": 1,
+        "ID &&": 1,
+        "&& ID": 1,
+        "ID ||": 1,
+        "|| ID": 1,
+        "ID ^=": 1,
+        "^= ID": 1,
+        "ID |=": 1,
+        "|= ID": 1,
+        "ID %=": 1,
+        "%= NUM": 1,
+        "NUM ;": 2,
+        "; return": 1,
+        "return NUM": 1,
+        "; }": 1,
+        "int main (": 1,
+        "main ( )": 1,
+        "( ) {": 1,
+        ") { ID": 1,
+        "{ ID <": 1,
+        "ID < ID": 2,
+        "< ID <": 1,
+        "< ID ;": 1,
+        "ID ; ID": 4,
+        "; ID =": 1,
+        "ID = ID": 1,
+        "= ID ==": 1,
+        "ID == ID": 1,
+        "== ID ;": 1,
+        "ID ; !": 1,
+        "; ! ID": 1,
+        "! ID &&": 1,
+        "ID && ID": 1,
+        "&& ID ||": 1,
+        "ID || ID": 1,
+        "|| ID ;": 1,
+        "; ID ^=": 1,
+        "ID ^= ID": 1,
+        "^= ID ;": 1,
+        "; ID |=": 1,
+        "ID |= ID": 1,
+        "|= ID ;": 1,
+        "; ID %=": 1,
+        "ID %= NUM": 1,
+        "%= NUM ;": 1,
+        "NUM ; return": 1,
+        "; return NUM": 1,
+        "return NUM ;": 1,
+        "NUM ; }": 1
+      },
+      "names": {
+        "a": 1,
+        "b": 1,
+        "c": 1,
+        "x": 1,
+        "y": 1,
+        "z": 1,
+        "p": 1,
+        "q": 1,
+        "r": 1,
+        "t": 1,
+        "u": 1,
+        "v": 1,
+        "w": 1,
+        "n": 1
+      },
+      "headers": {},
+      "size": 40
+    }
+  }
+]
