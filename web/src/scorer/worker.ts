@@ -1,160 +1,129 @@
 /// <reference lib="webworker" />
 
-import { capSource, extract, MAX_SOURCE_BYTES } from "./extract";
-import { rank, type FingerprintMap } from "./score";
-import type { AuthorMeta } from "../data/types";
+import { capSource, extract } from "./extract";
+import { loadFingerprints } from "./fingerprintLoader";
+import { rank } from "./score";
+import {
+  isCancelledError,
+  type WorkerRequest,
+  type WorkerResponse,
+} from "./protocol";
 
-export interface ScoreRequest {
-  type: "score";
-  dataset: string;
-  province: string;
-  code: string;
-  base: string;
+interface ActiveRequest {
+  controller: AbortController;
 }
 
-export type WorkerRequest =
-  | ScoreRequest
-  | {
-      type: "load";
-      dataset: string;
-      province: string;
-      base: string;
-    };
+const active = new Map<number, ActiveRequest>();
 
-export type WorkerResponse =
-  | { type: "progress"; stage: "download" | "extract" | "score"; loaded: number; total: number }
-  | {
-      type: "result";
-      dataset: string;
-      province: string;
-      candidateCount: number;
-      top: Array<{
-        author: string;
-        score: number;
-        components: Record<string, number>;
-      }>;
-      meta: Record<string, AuthorMeta>;
-      truncated: boolean;
-      bytes: number;
-    }
-  | { type: "error"; message: string };
-
-interface FingerprintCacheEntry {
-  authors: FingerprintMap;
-  meta: Record<string, AuthorMeta>;
+function post(message: WorkerResponse): void {
+  self.postMessage(message);
 }
 
-const cache = new Map<string, FingerprintCacheEntry>();
-
-function cacheKey(dataset: string, province: string): string {
-  return `${dataset}/${province}`;
-}
-
-async function readGzipJson<T>(url: string, onProgress: (loaded: number, total: number) => void): Promise<T> {
-  const response = await fetch(url, { cache: "force-cache" });
-  if (!response.ok) {
-    throw new Error(`数据加载失败 (${response.status})`);
-  }
-  const total = Number(response.headers.get("content-length") ?? 0);
-  if (!response.body || typeof DecompressionStream === "undefined") {
-    throw new Error("当前浏览器不支持 gzip 解压，请升级浏览器。");
-  }
-
-  let loaded = 0;
-  const counter = new TransformStream<Uint8Array, Uint8Array>({
-    transform(chunk, controller) {
-      loaded += chunk.byteLength;
-      onProgress(loaded, total);
-      controller.enqueue(chunk);
-    },
-  });
-  const decompressed = response.body
-    .pipeThrough(counter)
-    .pipeThrough(new DecompressionStream("gzip") as unknown as ReadableWritablePair<
-      Uint8Array,
-      Uint8Array
-    >);
-  return (await new Response(decompressed).json()) as T;
-}
-
-async function loadFingerprints(
-  dataset: string,
+function reportProgress(
+  requestId: number,
   province: string,
-  base: string,
-  onProgress: (loaded: number, total: number) => void,
-): Promise<FingerprintCacheEntry> {
-  const key = cacheKey(dataset, province);
-  const existing = cache.get(key);
-  if (existing) {
-    onProgress(1, 1);
-    return existing;
-  }
-  const url = `${base.replace(/\/$/, "")}/data/${dataset}/${province}.fp.json.gz`;
-  const payload = await readGzipJson<{
-    authors: FingerprintMap;
-    meta: Record<string, AuthorMeta>;
-    sourceCapBytes: number;
-  }>(url, onProgress);
-  if (payload.sourceCapBytes !== MAX_SOURCE_BYTES) {
-    throw new Error("数据版本与页面版本不一致，请重新生成数据。");
-  }
-  cache.set(key, payload);
-  return { authors: payload.authors, meta: payload.meta };
+  stage: "download" | "extract" | "score",
+  loaded: number,
+  total: number,
+  source?: "network" | "memory" | "cache",
+): void {
+  post({ type: "progress", requestId, province, stage, loaded, total, source });
 }
 
-self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
-  const request = event.data;
+async function run(
+  requestId: number,
+  province: string,
+  work: (
+    controller: AbortController,
+    onProgress: (loaded: number, total: number) => void,
+    onSource: (source: "network" | "memory" | "cache") => void,
+  ) => Promise<void>,
+): Promise<void> {
+  active.get(requestId)?.controller.abort();
+  const controller = new AbortController();
+  active.set(requestId, { controller });
   try {
-    if (request.type === "load") {
-      await loadFingerprints(request.dataset, request.province, request.base, (loaded, total) => {
-        self.postMessage({
-          type: "progress",
-          stage: "download",
-          loaded,
-          total,
-        } satisfies WorkerResponse);
-      });
-      return;
-    }
-
-    const { code: capped, truncated } = capSource(request.code);
-    self.postMessage({
-      type: "progress",
-      stage: "download",
-      loaded: 0,
-      total: 0,
-    } satisfies WorkerResponse);
-    const bundle = await loadFingerprints(request.dataset, request.province, request.base, (loaded, total) => {
-      self.postMessage({
-        type: "progress",
-        stage: "download",
-        loaded,
-        total,
-      } satisfies WorkerResponse);
+    let source: "network" | "memory" | "cache" | undefined;
+    await work(controller, (loaded, total) => {
+      reportProgress(requestId, province, "download", loaded, total, source);
+    }, (nextSource) => {
+      source = nextSource;
     });
-    const authors = bundle.authors;
-    self.postMessage({
-      type: "progress",
-      stage: "extract",
-      loaded: 0,
-      total: 0,
-    } satisfies WorkerResponse);
+  } catch (error) {
+    post({
+      type: "error",
+      requestId,
+      cancelled: controller.signal.aborted || isCancelledError(error),
+      message: error instanceof Error ? error.message : String(error),
+    });
+  } finally {
+    active.delete(requestId);
+  }
+}
+
+self.onmessage = (event: MessageEvent<WorkerRequest>) => {
+  const request = event.data;
+  if (request.type === "cancel") {
+    active.get(request.requestId)?.controller.abort();
+    return;
+  }
+  if (request.type === "load") {
+    void run(request.requestId, request.province, async (controller, progress, setSource) => {
+      await loadFingerprints(
+        request.source,
+        request.province,
+        controller,
+        progress,
+        setSource,
+      );
+      post({
+        type: "loaded",
+        requestId: request.requestId,
+        dataset: request.source.dataset,
+        province: request.province,
+      });
+    });
+    return;
+  }
+
+  void run(request.requestId, request.province, async (controller, progress, setSource) => {
+    const { code: capped, truncated } = capSource(request.code);
+    const bundle = await loadFingerprints(
+      request.source,
+      request.province,
+      controller,
+      progress,
+      setSource,
+    );
+    if (controller.signal.aborted) {
+      throw new DOMException("请求已取消", "AbortError");
+    }
+    reportProgress(request.requestId, request.province, "extract", 0, 0);
     const features = extract(capped);
-    self.postMessage({
-      type: "progress",
-      stage: "score",
-      loaded: 0,
-      total: Object.keys(authors).length,
-    } satisfies WorkerResponse);
+    if (controller.signal.aborted) {
+      throw new DOMException("请求已取消", "AbortError");
+    }
+    const authors = bundle.authors;
+    reportProgress(
+      request.requestId,
+      request.province,
+      "score",
+      0,
+      Object.keys(authors).length,
+    );
     const rows = rank(authors, {
       g: features.grams,
       l: features.lexical,
       n: features.names,
       p: features.profiles,
     });
-    self.postMessage({
+    if (controller.signal.aborted) {
+      throw new DOMException("请求已取消", "AbortError");
+    }
+    post({
       type: "result",
-      dataset: request.dataset,
+      requestId: request.requestId,
+      dataset: request.source.dataset,
       province: request.province,
       candidateCount: rows.length,
       top: rows.slice(0, 10).map((row) => ({
@@ -165,11 +134,6 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       meta: bundle.meta,
       truncated,
       bytes: capped.length,
-    } satisfies WorkerResponse);
-  } catch (error) {
-    self.postMessage({
-      type: "error",
-      message: error instanceof Error ? error.message : String(error),
-    } satisfies WorkerResponse);
-  }
+    });
+  });
 };

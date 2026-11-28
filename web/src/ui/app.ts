@@ -5,7 +5,12 @@ import type {
   DatasetManifest,
   DatasetMeta,
 } from "../data/types";
-import type { WorkerRequest, WorkerResponse } from "../scorer/worker";
+import type {
+  DatasetSource,
+  WorkerRequest,
+  WorkerResponse,
+} from "../scorer/protocol";
+import { RequestGate } from "../scorer/protocol";
 import { highlightCpp } from "./highlight";
 import { escapeHtml } from "./html";
 
@@ -15,7 +20,7 @@ interface MatchRow {
   components: Record<string, number>;
 }
 
-type Status = "idle" | "loading" | "done" | "error";
+type Status = "idle" | "preloading" | "loading" | "done" | "error";
 
 interface State {
   datasets: DatasetMeta[];
@@ -24,8 +29,15 @@ interface State {
   province: string;
   filename: string;
   status: Status;
+  preloaded: boolean;
+  pendingMatch: { code: string; filename: string } | null;
   error: string;
-  progress: { stage: string; loaded: number; total: number } | null;
+  progress: {
+    stage: string;
+    loaded: number;
+    total: number;
+    source?: "network" | "memory" | "cache";
+  } | null;
   matches: MatchRow[];
   meta: Record<string, AuthorMeta>;
   candidateCount: number;
@@ -37,7 +49,7 @@ interface State {
 }
 
 const STAGE_TEXT: Record<string, string> = {
-  download: "正在下载省份特征",
+  download: "正在下载并解压省份特征",
   extract: "正在提取代码特征",
   score: "正在比对作者",
   source: "正在加载源码",
@@ -51,6 +63,8 @@ export class App {
     province: "",
     filename: "",
     status: "idle",
+    preloaded: false,
+    pendingMatch: null,
     error: "",
     progress: null,
     matches: [],
@@ -65,6 +79,7 @@ export class App {
 
   private worker: Worker | null = null;
   private frame = 0;
+  private readonly requests = new RequestGate();
 
   constructor(private readonly root: HTMLElement) {
     this.root.innerHTML = this.template();
@@ -87,8 +102,8 @@ export class App {
       this.state.province = province.code;
       this.fillDatasets();
       this.fillProvinces();
+      this.preload();
       this.scheduleRender();
-      this.send({ type: "load", dataset, province: province.code, base: import.meta.env.BASE_URL });
     } catch (error) {
       this.fail(error);
     }
@@ -149,17 +164,13 @@ export class App {
       this.state.province = province.value;
       this.state.matches = [];
       this.state.meta = {};
-      this.state.status = "idle";
+      this.state.preloaded = false;
+      this.state.pendingMatch = null;
       this.state.error = "";
       this.state.sourceAuthor = null;
       this.state.sourceBundle = null;
+      this.preload();
       this.scheduleRender();
-      this.send({
-        type: "load",
-        dataset: this.state.dataset,
-        province: province.value,
-        base: import.meta.env.BASE_URL,
-      });
     });
 
     form.addEventListener("submit", (event) => {
@@ -169,6 +180,7 @@ export class App {
         this.fail("请先粘贴或上传一份 C++ 代码。");
         return;
       }
+      const wasPreloading = this.state.status === "preloading";
       this.state.status = "loading";
       this.state.error = "";
       this.state.matches = [];
@@ -176,15 +188,15 @@ export class App {
       this.state.sourceAuthor = null;
       this.state.sourceBundle = null;
       this.state.truncated = false;
-      this.state.progress = { stage: "download", loaded: 0, total: 0 };
-      this.scheduleRender();
-      this.send({
-        type: "score",
-        dataset: this.state.dataset,
-        province: this.state.province,
+      this.state.pendingMatch = {
         code,
-        base: import.meta.env.BASE_URL,
-      });
+        filename: this.state.filename,
+      };
+      if (!wasPreloading) {
+        this.state.progress = { stage: "download", loaded: 0, total: 0 };
+        this.startMatch();
+      }
+      this.scheduleRender();
     });
 
     this.root.addEventListener("click", (event) => this.onClick(event));
@@ -194,11 +206,14 @@ export class App {
     if (dataset === this.state.dataset) {
       return;
     }
+    this.cancelActiveRequest();
     this.state.dataset = dataset;
     this.state.matches = [];
     this.state.meta = {};
     this.state.manifest = null;
     this.state.province = "";
+    this.state.preloaded = false;
+    this.state.pendingMatch = null;
     this.state.status = "loading";
     this.state.error = "";
     this.state.sourceAuthor = null;
@@ -214,10 +229,9 @@ export class App {
       this.state.manifest = manifest;
       this.state.province = province.code;
       this.state.status = "idle";
-      this.state.progress = null;
       this.fillProvinces();
+      this.preload();
       this.scheduleRender();
-      this.send({ type: "load", dataset, province: province.code, base: import.meta.env.BASE_URL });
     } catch (error) {
       this.fail(error);
     }
@@ -230,6 +244,7 @@ export class App {
     }
     const action = target.dataset.action;
     if (action === "clear") {
+      this.ensurePreloadAfterCancel();
       this.required<HTMLTextAreaElement>("#code").value = "";
       this.required<HTMLInputElement>("#file").value = "";
       this.state.filename = "";
@@ -237,6 +252,7 @@ export class App {
       this.state.sourceAuthor = null;
       this.state.sourceBundle = null;
       this.state.status = "idle";
+      this.state.pendingMatch = null;
       this.state.error = "";
       this.updateFileLabel();
       this.scheduleRender();
@@ -307,26 +323,126 @@ export class App {
     this.workerInstance().postMessage(request);
   }
 
+  private cancelActiveRequest(): void {
+    const requestId = this.requests.cancel();
+    if (requestId === null) {
+      return;
+    }
+    this.send({ type: "cancel", requestId });
+  }
+
+  private ensurePreloadAfterCancel(): void {
+    const shouldPreload = !this.state.preloaded;
+    this.cancelActiveRequest();
+    if (shouldPreload) {
+      this.preload();
+    }
+  }
+
+  private datasetSource(): DatasetSource | null {
+    if (!this.state.manifest) {
+      return null;
+    }
+    return {
+      dataset: this.state.dataset,
+      version: this.state.manifest.version,
+      sourceCapBytes: this.state.manifest.sourceCapBytes,
+      base: import.meta.env.BASE_URL,
+    };
+  }
+
+  private preload(): void {
+    const source = this.datasetSource();
+    if (!source || !this.state.province) {
+      return;
+    }
+    this.cancelActiveRequest();
+    const requestId = this.requests.start();
+    this.state.status = "preloading";
+    this.state.preloaded = false;
+    this.state.progress = { stage: "download", loaded: 0, total: 0 };
+    this.scheduleRender();
+    this.send({
+      type: "load",
+      requestId,
+      source,
+      province: this.state.province,
+    });
+  }
+
+  private startMatch(): void {
+    const source = this.datasetSource();
+    const pending = this.state.pendingMatch;
+    if (!source || !pending) {
+      return;
+    }
+    this.cancelActiveRequest();
+    const requestId = this.requests.start();
+    this.state.status = "loading";
+    this.state.error = "";
+    if (
+      this.state.progress?.loaded === 1 &&
+      this.state.progress.total === 1
+    ) {
+      this.state.progress = { stage: "download", loaded: 0, total: 0 };
+    }
+    this.scheduleRender();
+    this.send({
+      type: "score",
+      requestId,
+      source,
+      province: this.state.province,
+      code: pending.code,
+    });
+  }
+
   private onWorkerMessage(message: WorkerResponse): void {
+    if (!this.requests.accepts(message.requestId)) {
+      return;
+    }
     if (message.type === "progress") {
-      if (this.state.status === "loading") {
+      if (this.state.status === "loading" || this.state.status === "preloading") {
         this.state.progress = {
           stage: message.stage,
           loaded: message.loaded,
           total: message.total,
+          source: message.source,
         };
         this.scheduleRender();
       }
       return;
     }
+    if (message.type === "loaded") {
+      if (this.state.province !== message.province || message.dataset !== this.state.dataset) {
+        return;
+      }
+      this.requests.finish(message.requestId);
+      this.state.preloaded = true;
+      this.state.progress = null;
+      if (this.state.pendingMatch) {
+        this.state.status = "loading";
+        this.startMatch();
+      } else {
+        this.state.status = "idle";
+      }
+      this.scheduleRender();
+      return;
+    }
     if (message.type === "error") {
+      if (message.cancelled) {
+        return;
+      }
+      this.requests.finish(message.requestId);
       this.fail(message.message);
       return;
     }
     if (this.state.province !== message.province || message.dataset !== this.state.dataset) {
       return;
     }
+    this.requests.finish(message.requestId);
     this.state.status = "done";
+    this.state.preloaded = true;
+    this.state.pendingMatch = null;
     this.state.progress = null;
     this.state.matches = message.top;
     this.state.meta = message.meta;
@@ -340,6 +456,7 @@ export class App {
   private fail(message: unknown): void {
     this.state.status = "error";
     this.state.error = message instanceof Error ? message.message : String(message);
+    this.state.pendingMatch = null;
     this.state.progress = null;
     this.scheduleRender();
   }
@@ -390,7 +507,9 @@ export class App {
     }
     error.hidden = this.state.status !== "error";
     error.textContent = this.state.error;
-    if (this.state.status === "loading") {
+    if (this.state.status === "preloading") {
+      status.textContent = "正在预加载省份特征";
+    } else if (this.state.status === "loading") {
       status.textContent = "匹配中";
     } else if (this.state.status === "done") {
       const truncated = this.state.truncated ? "（已按 20 KB 截断）" : "";
@@ -407,17 +526,25 @@ export class App {
     if (!progress || !bar || !text) {
       return;
     }
-    const visible = this.state.status === "loading" && this.state.progress !== null;
+    const visible =
+      (this.state.status === "loading" || this.state.status === "preloading") &&
+      this.state.progress !== null;
     progress.hidden = !visible;
     if (!visible || !this.state.progress) {
       return;
     }
-    const { stage, loaded, total } = this.state.progress;
+    const { stage, loaded, total, source } = this.state.progress;
     const label = STAGE_TEXT[stage] ?? "处理中";
     if (stage === "download" && total > 0) {
       const percent = Math.min(100, (loaded / total) * 100);
       bar.style.width = `${percent.toFixed(1)}%`;
-      text.textContent = `${label}：${(loaded / 1048576).toFixed(1)} / ${(total / 1048576).toFixed(1)} MB`;
+      if (source === "memory") {
+        text.textContent = "省份特征已在内存中，开始提取代码特征";
+      } else if (source === "cache" && loaded === 0) {
+        text.textContent = `正在读取浏览器缓存：${(total / 1048576).toFixed(1)} MB`;
+      } else {
+        text.textContent = `${label}：${(loaded / 1048576).toFixed(1)} / ${(total / 1048576).toFixed(1)} MB`;
+      }
     } else {
       const widths: Record<string, number> = { download: 20, extract: 45, score: 75 };
       bar.style.width = `${widths[stage] ?? 50}%`;
