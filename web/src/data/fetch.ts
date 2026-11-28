@@ -1,4 +1,11 @@
-import type { AuthorMeta, AuthorSourceBundle, DatasetManifest, DatasetMeta } from "./types";
+import {
+  NATIONAL_CODE,
+  type AuthorMeta,
+  type AuthorSourceBundle,
+  type DatasetManifest,
+  type DatasetMeta,
+  type NationalMeta,
+} from "./types";
 import type { FingerprintMap } from "../scorer/score";
 import { MAX_SOURCE_BYTES } from "../scorer/extract";
 
@@ -9,7 +16,7 @@ export function dataUrl(path: string): string {
 }
 
 export async function loadDatasets(): Promise<DatasetMeta[]> {
-  const response = await fetch(dataUrl("datasets.json"), { cache: "force-cache" });
+  const response = await fetch(dataUrl("datasets.json"), { cache: "no-cache" });
   if (!response.ok) {
     throw new Error(`无法读取比赛列表 (${response.status})`);
   }
@@ -50,11 +57,43 @@ async function readGzipJson<T>(url: string): Promise<T> {
 }
 
 export async function loadManifest(dataset: string): Promise<DatasetManifest> {
-  const response = await fetch(dataUrl(`${dataset}/manifest.json`), { cache: "force-cache" });
+  const response = await fetch(dataUrl(`${dataset}/manifest.json`), { cache: "no-cache" });
   if (!response.ok) {
     throw new Error(`无法读取数据集清单 (${response.status})`);
   }
-  return (await response.json()) as DatasetManifest;
+  return parseManifest(await response.json());
+}
+
+export function parseManifest(payload: unknown): DatasetManifest {
+  if (!payload || typeof payload !== "object") {
+    throw new Error("数据集清单格式无效");
+  }
+  const manifest = payload as Partial<DatasetManifest> & {
+    national?: Partial<NationalMeta>;
+  };
+  if (
+    typeof manifest.authors !== "number" ||
+    typeof manifest.sources !== "number" ||
+    !Array.isArray(manifest.provinces)
+  ) {
+    throw new Error("数据集清单缺少作者、源码或省份信息");
+  }
+  const national =
+    typeof manifest.national?.authorCount === "number" &&
+    typeof manifest.national.sources === "number"
+      ? {
+          code: NATIONAL_CODE,
+          name: manifest.national.name ?? "全国",
+          authorCount: manifest.national.authorCount,
+          sources: manifest.national.sources,
+        }
+      : {
+          code: NATIONAL_CODE,
+          name: "全国",
+          authorCount: manifest.authors,
+          sources: manifest.sources,
+        };
+  return { ...manifest, national } as DatasetManifest;
 }
 
 export interface FingerprintBundle {
