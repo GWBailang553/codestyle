@@ -5,6 +5,16 @@ export interface ProvinceMeta {
   sources: number;
 }
 
+export const NATIONAL_CODE = "NATIONAL" as const;
+export const PROVINCE_PLACEHOLDER = "" as const;
+
+export interface NationalMeta {
+  code: typeof NATIONAL_CODE;
+  name: string;
+  authorCount: number;
+  sources: number;
+}
+
 export interface DatasetMeta {
   id: string;
   label: string;
@@ -14,6 +24,7 @@ export interface DatasetMeta {
 
 export interface AuthorMeta {
   id: string;
+  province?: string;
   name: string | null;
   school: string | null;
   oierdbId: string | null;
@@ -33,6 +44,7 @@ export interface DatasetManifest {
   sources: number;
   matchedAuthors: number;
   provinces: ProvinceMeta[];
+  national: NationalMeta;
   roster: {
     matched: number;
     unmatched: number;

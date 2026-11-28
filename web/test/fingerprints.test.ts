@@ -38,6 +38,9 @@ describe("fingerprint cache", () => {
     expect(fingerprintCacheUrl(source, "BJ")).toBe(
       "https://example.test/codestyle/data/CSP-S2026/BJ.fp.json.gz",
     );
+    expect(fingerprintCacheUrl(source, "NATIONAL")).toBe(
+      "https://example.test/codestyle/data/CSP-S2026/NATIONAL.fp.json.gz",
+    );
   });
 
   it("round-trips a response without consuming the original stream", async () => {

@@ -127,4 +127,53 @@ describe("fingerprint loader", () => {
       loadFingerprints(source, "SD", new AbortController(), () => {}),
     ).rejects.toThrow("offline");
   });
+
+  it("loads the national fingerprint through the same cache protocol", async () => {
+    const cacheUrl = fingerprintCacheUrl(source, "NATIONAL");
+    const body = gzipSync(
+      Buffer.from(
+        [
+          JSON.stringify({
+            dataset: source.dataset,
+            province: "NATIONAL",
+            version: source.version,
+            sourceCapBytes: source.sourceCapBytes,
+            format: "national-records-v1",
+          }),
+          "",
+        ].join("\n"),
+      ),
+    );
+    const cacheStore = new Map<string, Response>([
+      [
+        cacheUrl,
+        new Response(body, {
+          headers: { "content-length": String(body.byteLength) },
+        }),
+      ],
+    ]);
+    const cache = {
+      match: async (url: string) => cacheStore.get(url)?.clone() ?? null,
+      put: async (url: string, response: Response) => {
+        cacheStore.set(url, response.clone());
+      },
+      delete: async (url: string) => cacheStore.delete(url),
+    } as unknown as Cache;
+    vi.stubGlobal("caches", {
+      keys: async () => [],
+      open: async () => cache,
+    });
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const loaded = await loadFingerprints(
+      source,
+      "NATIONAL",
+      new AbortController(),
+      () => {},
+    );
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(loaded.authors).toEqual({});
+  });
 });

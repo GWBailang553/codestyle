@@ -115,6 +115,7 @@ class BuildDataTests(unittest.TestCase):
         dataset = self.root / "out/CSP-S2026"
         self.assertTrue((dataset / "manifest.json").exists())
         self.assertTrue((dataset / "BJ.fp.json.gz").exists())
+        self.assertTrue((dataset / "NATIONAL.fp.json.gz").exists())
         self.assertTrue((dataset / "src/BJ/BJ-S00001.json.gz").exists())
         self.assertTrue((dataset / "src/BJ/BJ-S00003.json.gz").exists())
         self.assertFalse((dataset / "src/BJ/BJ-S00002.json.gz").exists())
@@ -126,6 +127,27 @@ class BuildDataTests(unittest.TestCase):
         self.assertEqual(payload["meta"]["BJ-S00001"]["name"], "测试甲")
         self.assertIsNone(payload["meta"]["BJ-S00003"]["name"])
         self.assertEqual(payload["meta"]["BJ-S00001"]["tasks"], ["hub", "subway"])
+        self.assertEqual(payload["meta"]["BJ-S00001"]["province"], "BJ")
+
+        with gzip.open(dataset / "NATIONAL.fp.json.gz", "rt", encoding="utf-8") as handle:
+            records = [json.loads(line) for line in handle if line.strip()]
+        national_header = records[0]
+        national_authors = {
+            record["author"]: record["value"]
+            for record in records[1:]
+            if record["kind"] == "author"
+        }
+        national_meta = {
+            record["author"]: record["value"]
+            for record in records[1:]
+            if record["kind"] == "meta"
+        }
+        self.assertEqual(national_header["province"], "NATIONAL")
+        self.assertEqual(national_header["sourceCapBytes"], 20000)
+        self.assertEqual(national_header["format"], "national-records-v1")
+        self.assertEqual(set(national_authors), {"BJ-S00001", "BJ-S00003", "BJ-S00004"})
+        self.assertEqual(national_meta["BJ-S00003"]["province"], "BJ")
+        self.assertFalse((dataset / "src/NATIONAL").exists())
 
         with gzip.open(dataset / "src/BJ/BJ-S00001.json.gz", "rt", encoding="utf-8") as handle:
             sources = json.load(handle)
@@ -144,6 +166,19 @@ class BuildDataTests(unittest.TestCase):
         build_data.build(self.zip, self.names, "CSP-S2027", self.root / "out", 1, 20000)
         registry = json.loads((self.root / "out/datasets.json").read_text())
         self.assertEqual([item["id"] for item in registry], ["CSP-S2026", "CSP-S2027"])
+
+    def test_manifest_national_summary_matches_provinces(self):
+        manifest = self.build()
+        self.assertEqual(manifest["national"]["code"], "NATIONAL")
+        self.assertEqual(manifest["national"]["name"], "全国")
+        self.assertEqual(
+            manifest["national"]["authorCount"],
+            sum(item["authorCount"] for item in manifest["provinces"]),
+        )
+        self.assertEqual(
+            manifest["national"]["sources"],
+            sum(item["sources"] for item in manifest["provinces"]),
+        )
 
 
 class DiscoveryTests(unittest.TestCase):

@@ -13,6 +13,13 @@ import type {
 import { RequestGate } from "../scorer/protocol";
 import { highlightCpp } from "./highlight";
 import { escapeHtml } from "./html";
+import {
+  canLoadProvince,
+  canSubmitMatch,
+  initialProvince,
+  provinceOptions,
+  sourceProvince,
+} from "./selection";
 
 interface MatchRow {
   author: string;
@@ -49,7 +56,7 @@ interface State {
 }
 
 const STAGE_TEXT: Record<string, string> = {
-  download: "正在下载并解压省份特征",
+  download: "正在下载并解压特征",
   extract: "正在提取代码特征",
   score: "正在比对作者",
   source: "正在加载源码",
@@ -95,14 +102,12 @@ export class App {
       }
       const dataset = datasets[0].id;
       const manifest = await loadManifest(dataset);
-      const province = manifest.provinces.find((item) => item.code === "BJ") ?? manifest.provinces[0];
       this.state.datasets = datasets;
       this.state.dataset = dataset;
       this.state.manifest = manifest;
-      this.state.province = province.code;
+      this.state.province = initialProvince();
       this.fillDatasets();
       this.fillProvinces();
-      this.preload();
       this.scheduleRender();
     } catch (error) {
       this.fail(error);
@@ -125,10 +130,10 @@ export class App {
     if (!select || !this.state.manifest) {
       return;
     }
-    select.innerHTML = this.state.manifest.provinces
+    select.innerHTML = provinceOptions(this.state.manifest)
       .map(
-        (province) =>
-          `<option value="${province.code}">${escapeHtml(province.name)} · ${province.authorCount} 位作者</option>`,
+        (option) =>
+          `<option value="${option.value}"${option.disabled ? " disabled" : ""}>${escapeHtml(option.label)}</option>`,
       )
       .join("");
     select.value = this.state.province;
@@ -169,7 +174,13 @@ export class App {
       this.state.error = "";
       this.state.sourceAuthor = null;
       this.state.sourceBundle = null;
-      this.preload();
+      if (!canLoadProvince(this.state.province)) {
+        this.cancelActiveRequest();
+        this.state.status = "idle";
+        this.state.progress = null;
+      } else {
+        this.preload();
+      }
       this.scheduleRender();
     });
 
@@ -178,6 +189,10 @@ export class App {
       const code = textarea.value;
       if (!code.trim()) {
         this.fail("请先粘贴或上传一份 C++ 代码。");
+        return;
+      }
+      if (!canSubmitMatch(this.state.province)) {
+        this.fail("请先选择省份或全国。");
         return;
       }
       const wasPreloading = this.state.status === "preloading";
@@ -225,12 +240,10 @@ export class App {
       if (this.state.dataset !== dataset) {
         return;
       }
-      const province = manifest.provinces.find((item) => item.code === "BJ") ?? manifest.provinces[0];
       this.state.manifest = manifest;
-      this.state.province = province.code;
+      this.state.province = initialProvince();
       this.state.status = "idle";
       this.fillProvinces();
-      this.preload();
       this.scheduleRender();
     } catch (error) {
       this.fail(error);
@@ -251,7 +264,9 @@ export class App {
       this.state.matches = [];
       this.state.sourceAuthor = null;
       this.state.sourceBundle = null;
-      this.state.status = "idle";
+      if (this.state.status !== "preloading") {
+        this.state.status = "idle";
+      }
       this.state.pendingMatch = null;
       this.state.error = "";
       this.updateFileLabel();
@@ -259,6 +274,12 @@ export class App {
     }
     if (action === "toggle-source") {
       const author = target.dataset.author ?? "";
+      const province = sourceProvince(this.state.province, this.state.meta, author);
+      if (!province) {
+        this.state.error = "无法确定该作者所属省份。";
+        this.scheduleRender();
+        return;
+      }
       if (this.state.sourceAuthor === author && !this.state.sourceLoading) {
         this.state.sourceAuthor = null;
         this.state.sourceBundle = null;
@@ -276,7 +297,7 @@ export class App {
       this.state.sourceLoading = true;
       this.scheduleRender();
       try {
-        const bundle = await loadSources(this.state.dataset, this.state.province, author);
+        const bundle = await loadSources(this.state.dataset, province, author);
         if (this.state.sourceAuthor !== author) {
           return;
         }
@@ -332,6 +353,9 @@ export class App {
   }
 
   private ensurePreloadAfterCancel(): void {
+    if (this.state.status === "preloading") {
+      return;
+    }
     const shouldPreload = !this.state.preloaded;
     this.cancelActiveRequest();
     if (shouldPreload) {
@@ -353,7 +377,7 @@ export class App {
 
   private preload(): void {
     const source = this.datasetSource();
-    if (!source || !this.state.province) {
+    if (!source || !canLoadProvince(this.state.province)) {
       return;
     }
     this.cancelActiveRequest();
@@ -508,7 +532,7 @@ export class App {
     error.hidden = this.state.status !== "error";
     error.textContent = this.state.error;
     if (this.state.status === "preloading") {
-      status.textContent = "正在预加载省份特征";
+      status.textContent = "正在预加载特征";
     } else if (this.state.status === "loading") {
       status.textContent = "匹配中";
     } else if (this.state.status === "done") {
@@ -539,7 +563,7 @@ export class App {
       const percent = Math.min(100, (loaded / total) * 100);
       bar.style.width = `${percent.toFixed(1)}%`;
       if (source === "memory") {
-        text.textContent = "省份特征已在内存中，开始提取代码特征";
+        text.textContent = "特征已在内存中，开始提取代码特征";
       } else if (source === "cache" && loaded === 0) {
         text.textContent = `正在读取浏览器缓存：${(total / 1048576).toFixed(1)} MB`;
       } else {

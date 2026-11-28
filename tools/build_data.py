@@ -35,6 +35,8 @@ DEFAULT_MAX_SOURCE_BYTES = 20000
 DEFAULT_WORKERS = 1
 CODES_NAME = "codes.zip"
 NAMES_NAME = "names.zip"
+NATIONAL_CODE = "NATIONAL"
+NATIONAL_NAME = "全国"
 
 
 @dataclass(frozen=True)
@@ -290,6 +292,56 @@ def write_gzip_json(path: Path, payload: object) -> int:
     return path.stat().st_size
 
 
+def write_national_bundle(
+    path: Path,
+    dataset_id: str,
+    provinces: list[str],
+    limit: int,
+) -> int:
+    """Write a compact national bundle without retaining all authors at once.
+
+    The format is line-oriented so the browser can merge province records
+    incrementally instead of materializing a giant JSON object.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    dataset_dir = path.parent
+    with path.open("wb") as sink:
+        with gzip.GzipFile(
+            filename="",
+            mode="wb",
+            fileobj=sink,
+            compresslevel=9,
+            mtime=0,
+        ) as handle:
+            header = {
+                "dataset": dataset_id,
+                "province": NATIONAL_CODE,
+                "version": v3.VERSION,
+                "sourceCapBytes": limit,
+                "format": "national-records-v1",
+            }
+            handle.write((json.dumps(header, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
+            for province in provinces:
+                with gzip.open(
+                    dataset_dir / f"{province}.fp.json.gz",
+                    "rt",
+                    encoding="utf-8",
+                ) as source:
+                    payload = json.load(source)
+                for author, fingerprint in payload["authors"].items():
+                    record = {"kind": "author", "author": author, "value": fingerprint}
+                    handle.write(
+                        (json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
+                    )
+                for author, meta in payload["meta"].items():
+                    meta["province"] = province
+                    record = {"kind": "meta", "author": author, "value": meta}
+                    handle.write(
+                        (json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
+                    )
+    return path.stat().st_size
+
+
 def build(
     zip_path: Path,
     names_path: Path,
@@ -365,6 +417,14 @@ def build(
         if cache is not None:
             cache.close()
 
+    national_bytes = write_national_bundle(
+        dataset_dir / f"{NATIONAL_CODE}.fp.json.gz",
+        dataset_id,
+        provinces,
+        limit,
+    )
+    total_bytes += national_bytes
+
     manifest = {
         "dataset": dataset_id,
         "label": label,
@@ -375,6 +435,12 @@ def build(
         "sources": len(entries),
         "matchedAuthors": matched,
         "provinces": province_index,
+        "national": {
+            "code": NATIONAL_CODE,
+            "name": NATIONAL_NAME,
+            "authorCount": author_total,
+            "sources": len(entries),
+        },
         "roster": {
             "matched": matched,
             "unmatched": author_total - matched,
@@ -402,7 +468,8 @@ def build(
 
     print(
         f"authors={manifest['authors']} sources={manifest['sources']} "
-        f"matched={matched} unmatched={manifest['roster']['unmatched']} bytes={total_bytes}"
+        f"matched={matched} unmatched={manifest['roster']['unmatched']} "
+        f"bytes={total_bytes} national={national_bytes}"
     )
     return manifest
 
@@ -498,6 +565,7 @@ def _build_province(
             matched += 1
         index_rows[author] = {
             "id": author,
+            "province": province,
             "name": meta["name"] if meta else None,
             "school": meta["school"] if meta else None,
             "oierdbId": meta["oierdbId"] if meta else None,

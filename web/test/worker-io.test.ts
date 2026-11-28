@@ -1,10 +1,19 @@
 import { gzipSync } from "node:zlib";
 import { describe, expect, it, vi } from "vitest";
 import { isCancelledError } from "../src/scorer/protocol";
-import { readGzipJson } from "../src/scorer/stream";
+import { readGzipJson, readGzipNationalBundle } from "../src/scorer/stream";
 
 function gzipResponse(value: unknown): Response {
   const body = gzipSync(Buffer.from(JSON.stringify(value)));
+  return new Response(body, {
+    headers: { "content-length": String(body.byteLength) },
+  });
+}
+
+function nationalGzipResponse(lines: unknown[]): Response {
+  const body = gzipSync(
+    Buffer.from(lines.map((line) => JSON.stringify(line)).join("\n") + "\n"),
+  );
   return new Response(body, {
     headers: { "content-length": String(body.byteLength) },
   });
@@ -44,5 +53,75 @@ describe("worker stream I/O", () => {
     await expect(
       readGzipJson(response, new AbortController().signal, () => {}),
     ).rejects.toBeDefined();
+  });
+
+  it("merges national author and metadata records", async () => {
+    const progress = vi.fn();
+    const response = nationalGzipResponse([
+      {
+        dataset: "CSP-S2026",
+        province: "NATIONAL",
+        version: "v3.2",
+        sourceCapBytes: 20000,
+        format: "national-records-v1",
+      },
+      {
+        kind: "author",
+        author: "BJ-S00001",
+        value: {
+          g: { "int main (": 1 },
+          l: {},
+          n: {},
+          p: {},
+          size: 10,
+        },
+      },
+      {
+        kind: "meta",
+        author: "BJ-S00001",
+        value: {
+          id: "BJ-S00001",
+          province: "BJ",
+          name: "测试甲",
+          school: "示例中学",
+          oierdbId: null,
+          oierdbLink: null,
+          score: null,
+          tasks: ["subway"],
+          sourceCount: 1,
+        },
+      },
+    ]);
+
+    const bundle = await readGzipNationalBundle(
+      response,
+      new AbortController().signal,
+      progress,
+    );
+
+    expect(Object.keys(bundle.authors)).toEqual(["BJ-S00001"]);
+    expect(bundle.meta["BJ-S00001"].province).toBe("BJ");
+    expect(bundle.sourceCapBytes).toBe(20000);
+    expect(progress).toHaveBeenCalled();
+  });
+
+  it("rejects an incompatible national header", async () => {
+    const response = nationalGzipResponse([
+      {
+        dataset: "CSP-S2026",
+        province: "NATIONAL",
+        version: "v3.2",
+        sourceCapBytes: 20000,
+        format: "wrong",
+      },
+    ]);
+
+    await expect(
+      readGzipNationalBundle(
+        response,
+        new AbortController().signal,
+        () => {},
+      ),
+    ).rejects.toThrow(/格式不兼容/);
   });
 });

@@ -1,4 +1,4 @@
-import type { AuthorMeta } from "../data/types";
+import { NATIONAL_CODE, type AuthorMeta } from "../data/types";
 import {
   deleteCachedFingerprint,
   openFingerprintCache,
@@ -12,7 +12,7 @@ import {
   type FingerprintBundle,
 } from "./protocol";
 import type { FingerprintMap } from "./score";
-import { readGzipJson } from "./stream";
+import { readGzipJson, readGzipNationalBundle } from "./stream";
 
 export interface FingerprintCacheEntry extends FingerprintBundle {
   bytes: number;
@@ -22,6 +22,17 @@ const memoryCache = new Map<string, FingerprintCacheEntry>();
 
 function cacheKey(source: DatasetSource, province: string): string {
   return `${source.dataset}@${source.version}@${source.sourceCapBytes}/${province}`;
+}
+
+function readFingerprintResponse(
+  response: Response,
+  province: string,
+  signal: AbortSignal,
+  onProgress: (loaded: number, total: number) => void,
+): Promise<FingerprintBundle> {
+  return province === NATIONAL_CODE
+    ? readGzipNationalBundle(response, signal, onProgress)
+    : readGzipJson<FingerprintBundle>(response, signal, onProgress);
 }
 
 async function networkFingerprints(
@@ -35,8 +46,9 @@ async function networkFingerprints(
   if (!response.ok) {
     throw new Error(`数据加载失败 (${response.status})`);
   }
-  const payload = await readGzipJson<FingerprintBundle>(
+  const payload = await readFingerprintResponse(
     response.clone(),
+    province,
     signal,
     onProgress,
   );
@@ -70,8 +82,9 @@ export async function loadFingerprints(
     onSource?.("cache");
     onProgress(0, bytes);
     try {
-      payload = await readGzipJson<FingerprintBundle>(
+      payload = await readFingerprintResponse(
         cached,
+        province,
         controller.signal,
         onProgress,
       );
