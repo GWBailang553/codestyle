@@ -1,7 +1,7 @@
 import { gzipSync } from "node:zlib";
 import { describe, expect, it, vi } from "vitest";
 import { isCancelledError } from "../src/scorer/protocol";
-import { readGzipJson, readGzipNationalBundle } from "../src/scorer/stream";
+import { readGzipJson, readGzipNationalBundle, readNationalRecords } from "../src/scorer/stream";
 
 function gzipResponse(value: unknown): Response {
   const body = gzipSync(Buffer.from(JSON.stringify(value)));
@@ -103,6 +103,20 @@ describe("worker stream I/O", () => {
     expect(bundle.meta["BJ-S00001"].province).toBe("BJ");
     expect(bundle.sourceCapBytes).toBe(20000);
     expect(progress).toHaveBeenCalled();
+  });
+
+  it("stops between author records when scoring is cancelled", async () => {
+    const controller = new AbortController();
+    const visit = vi.fn(() => controller.abort());
+    const response = nationalGzipResponse([
+      { province: "NATIONAL", sourceCapBytes: 20000, format: "national-records-v2" },
+      ...Array.from({ length: 300 }, (_, i) => ({
+        kind: "author", author: String(i), value: { g: {}, l: {}, n: {}, p: {}, size: 0 },
+      })),
+    ]);
+    await expect(readNationalRecords(response, controller.signal, () => {}, () => {}, visit))
+      .rejects.toSatisfy(isCancelledError);
+    expect(visit).toHaveBeenCalledOnce();
   });
 
   it("rejects an incompatible national header", async () => {

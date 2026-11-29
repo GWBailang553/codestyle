@@ -1,6 +1,6 @@
 import { NATIONAL_CODE, type AuthorMeta } from "../data/types";
 import type { FingerprintBundle } from "./protocol";
-import type { FingerprintMap } from "./score";
+import type { FingerprintMap, ScoringStatistics } from "./score";
 
 function abortError(): DOMException {
   return new DOMException("请求已取消", "AbortError");
@@ -56,23 +56,25 @@ export async function readGzipJson<T>(
   return (await new Response(stream).json()) as T;
 }
 
-interface NationalHeader {
+export interface NationalHeader extends Partial<ScoringStatistics> {
   dataset: string;
   province: string;
   version: string;
   sourceCapBytes: number;
-  format: "national-records-v1";
+  format: "national-records-v1" | "national-records-v2";
 }
 
-type NationalRecord =
-  | { kind: "author"; author: string; value: FingerprintMap[string] }
+export type NationalRecord =
+  | { kind: "author"; author: string; value: FingerprintMap[string]; meta?: AuthorMeta }
   | { kind: "meta"; author: string; value: AuthorMeta };
 
-export async function readGzipNationalBundle(
+export async function readNationalRecords(
   response: Response,
   signal: AbortSignal,
   onProgress: (loaded: number, total: number) => void,
-): Promise<FingerprintBundle> {
+  onHeader: (header: NationalHeader) => void,
+  onRecord: (record: NationalRecord) => void,
+): Promise<void> {
   const total = Number(response.headers.get("content-length") ?? 0);
   if (!response.body || typeof DecompressionStream === "undefined") {
     throw new Error("当前浏览器不支持 gzip 解压，请升级浏览器。");
@@ -81,10 +83,9 @@ export async function readGzipNationalBundle(
     progressStream(response.body, signal, onProgress, total),
   ).getReader();
   const decoder = new TextDecoder();
-  const authors: FingerprintMap = {};
-  const meta: Record<string, AuthorMeta> = {};
   let header: NationalHeader | null = null;
-  let buffer = "";
+  let fragments: string[] = [];
+  let recordsRead = 0;
 
   const consumeLine = (line: string): void => {
     if (!line.trim()) {
@@ -94,7 +95,7 @@ export async function readGzipNationalBundle(
     if (header === null) {
       const candidate = parsed as Partial<NationalHeader>;
       if (
-        candidate.format !== "national-records-v1" ||
+        (candidate.format !== "national-records-v1" && candidate.format !== "national-records-v2") ||
         candidate.province !== NATIONAL_CODE
       ) {
         throw new Error("全国特征包格式不兼容。");
@@ -103,44 +104,67 @@ export async function readGzipNationalBundle(
         throw new Error("全国特征包缺少截断长度。");
       }
       header = candidate as NationalHeader;
+      onHeader(header);
       return;
     }
     const record = parsed as NationalRecord;
-    if (record.kind === "author") {
-      authors[record.author] = record.value;
-    } else if (record.kind === "meta") {
-      meta[record.author] = record.value;
-    } else {
+    if (record.kind !== "author" && record.kind !== "meta") {
       throw new Error("全国特征包包含未知记录。");
     }
+    onRecord(record);
   };
 
   try {
     while (true) {
+      if (signal.aborted) throw abortError();
       const { done, value } = await reader.read();
       if (done) {
         break;
       }
-      buffer += decoder.decode(value, { stream: true });
-      let newline = buffer.indexOf("\n");
+      const chunk = decoder.decode(value, { stream: true });
+      let start = 0;
+      let newline = chunk.indexOf("\n", start);
       while (newline >= 0) {
-        consumeLine(buffer.slice(0, newline));
-        buffer = buffer.slice(newline + 1);
-        newline = buffer.indexOf("\n");
+        if (signal.aborted) throw abortError();
+        fragments.push(chunk.slice(start, newline));
+        consumeLine(fragments.join(""));
+        fragments = [];
+        // Let cancel/new-selection messages run even when reading from disk.
+        if (++recordsRead % 128 === 0) await new Promise((resolve) => setTimeout(resolve, 0));
+        start = newline + 1;
+        newline = chunk.indexOf("\n", start);
       }
+      if (start < chunk.length) fragments.push(chunk.slice(start));
     }
-    buffer += decoder.decode();
-    consumeLine(buffer);
+    if (signal.aborted) throw abortError();
+    fragments.push(decoder.decode());
+    consumeLine(fragments.join(""));
   } finally {
+    await reader.cancel().catch(() => {});
     reader.releaseLock();
   }
   if (!header) {
     throw new Error("全国特征包缺少文件头。");
   }
-  const resultHeader: NationalHeader = header;
-  return {
-    authors,
-    meta,
-    sourceCapBytes: resultHeader.sourceCapBytes,
-  };
+}
+
+// Compatibility reader for small fixtures and tooling. The worker uses the
+// record visitor above so national fingerprints never accumulate in memory.
+export async function readGzipNationalBundle(
+  response: Response,
+  signal: AbortSignal,
+  onProgress: (loaded: number, total: number) => void,
+): Promise<FingerprintBundle> {
+  const authors: FingerprintMap = {};
+  const meta: Record<string, AuthorMeta> = {};
+  let sourceCapBytes = 0;
+  await readNationalRecords(response, signal, onProgress, (header) => {
+    sourceCapBytes = header.sourceCapBytes;
+  }, (record) => {
+    if (record.kind === "author") {
+      authors[record.author] = record.value;
+      if (record.meta) meta[record.author] = record.meta;
+    } else meta[record.author] = record.value;
+  });
+  return { authors, meta, sourceCapBytes };
 }

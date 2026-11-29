@@ -1,7 +1,7 @@
 import type { DatasetSource } from "./protocol";
 
 const CACHE_PREFIX = "codefind-fingerprints";
-const CACHE_SCHEMA = 1;
+const CACHE_SCHEMA = 2;
 
 export function fingerprintCacheName(source: DatasetSource): string {
   const sourceKey = `${source.dataset}@${source.version}@${source.sourceCapBytes}`;

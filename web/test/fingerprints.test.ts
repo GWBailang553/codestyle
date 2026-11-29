@@ -18,7 +18,7 @@ describe("fingerprint cache", () => {
   it("versions cache namespaces by dataset, extractor and source cap", () => {
     const first = fingerprintCacheName(source);
     expect(first).toBe(
-      "codefind-fingerprints-1-CSP-S2026%40v3.2%4020000",
+      "codefind-fingerprints-2-CSP-S2026%40v3.2%4020000",
     );
     expect(
       fingerprintCacheName({

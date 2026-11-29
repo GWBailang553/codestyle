@@ -4,7 +4,7 @@ import {
   fingerprintCacheUrl,
   openFingerprintCache,
 } from "../src/scorer/cache";
-import { loadFingerprints } from "../src/scorer/fingerprintLoader";
+import { clearFingerprintMemory, loadFingerprints } from "../src/scorer/fingerprintLoader";
 import { MAX_SOURCE_BYTES } from "../src/scorer/extract";
 import type { DatasetSource } from "../src/scorer/protocol";
 
@@ -34,10 +34,43 @@ function payload(province: string) {
 }
 
 afterEach(() => {
+  clearFingerprintMemory();
   vi.unstubAllGlobals();
 });
 
 describe("fingerprint loader", () => {
+  it("evicts the previous province from memory when selections change", async () => {
+    vi.stubGlobal("caches", undefined);
+    const fetchMock = vi.fn(async () => gzipResponse(payload("BJ")));
+    vi.stubGlobal("fetch", fetchMock);
+    const load = (province: string) => loadFingerprints(source, province, new AbortController(), () => {});
+    await load("BJ");
+    await load("BJ");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await load("SH");
+    await load("BJ");
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("falls back to a direct stream when persistent storage runs out of space", async () => {
+    vi.stubGlobal("caches", {
+      keys: async () => [],
+      open: async () => ({
+        match: async () => null,
+        put: async (_url: string, response: Response) => {
+          await response.arrayBuffer();
+          throw new Error("quota exceeded");
+        },
+        delete: async () => true,
+      }),
+    });
+    const fetchMock = vi.fn(async () => gzipResponse(payload("BJ")));
+    vi.stubGlobal("fetch", fetchMock);
+    const result = await loadFingerprints(source, "BJ", new AbortController(), () => {});
+    expect(result.authors).toEqual({});
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it("falls back to the network when a cached response is corrupt", async () => {
     const cacheUrl = fingerprintCacheUrl(source, "BJ");
     const cacheStore = new Map<string, Response>();

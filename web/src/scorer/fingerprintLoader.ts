@@ -1,137 +1,105 @@
-import { NATIONAL_CODE, type AuthorMeta } from "../data/types";
+import { NATIONAL_CODE } from "../data/types";
 import {
   deleteCachedFingerprint,
+  fingerprintCacheUrl,
   openFingerprintCache,
   readCachedFingerprint,
   writeCachedFingerprint,
 } from "./cache";
 import { MAX_SOURCE_BYTES } from "./extract";
-import {
-  isCancelledError,
-  type DatasetSource,
-  type FingerprintBundle,
-} from "./protocol";
-import type { FingerprintMap } from "./score";
+import { isCancelledError, type DatasetSource, type FingerprintBundle } from "./protocol";
 import { readGzipJson, readGzipNationalBundle } from "./stream";
 
 export interface FingerprintCacheEntry extends FingerprintBundle {
   bytes: number;
 }
 
+// Keep only the currently selected province. Compressed data remains on disk.
 const memoryCache = new Map<string, FingerprintCacheEntry>();
+export function clearFingerprintMemory(): void { memoryCache.clear(); }
 
-function cacheKey(source: DatasetSource, province: string): string {
-  return `${source.dataset}@${source.version}@${source.sourceCapBytes}/${province}`;
-}
+type Progress = (loaded: number, total: number) => void;
 
-function readFingerprintResponse(
-  response: Response,
-  province: string,
-  signal: AbortSignal,
-  onProgress: (loaded: number, total: number) => void,
-): Promise<FingerprintBundle> {
-  return province === NATIONAL_CODE
-    ? readGzipNationalBundle(response, signal, onProgress)
-    : readGzipJson<FingerprintBundle>(response, signal, onProgress);
-}
-
-async function networkFingerprints(
+/** Persist the compressed response before parsing, avoiding an unread tee branch.
+ * If browser storage is unavailable, consume the network response directly.
+ */
+export async function withFingerprintResponse<T>(
   source: DatasetSource,
   province: string,
-  signal: AbortSignal,
-  onProgress: (loaded: number, total: number) => void,
-): Promise<{ payload: FingerprintBundle; response: Response }> {
-  const url = `${source.base.replace(/\/$/, "")}/data/${encodeURIComponent(source.dataset)}/${encodeURIComponent(province)}.fp.json.gz`;
-  const response = await fetch(url, { cache: "force-cache", signal });
-  if (!response.ok) {
-    throw new Error(`数据加载失败 (${response.status})`);
+  controller: AbortController,
+  onProgress: Progress,
+  consume: (response: Response) => Promise<T>,
+  onSource?: (source: "network" | "memory" | "cache") => void,
+): Promise<T> {
+  const persistent = await openFingerprintCache(source);
+  const cached = persistent ? await readCachedFingerprint(persistent, source, province) : null;
+  if (cached) {
+    onSource?.("cache");
+    try {
+      return await consume(cached);
+    } catch (error) {
+      if (isCancelledError(error) || controller.signal.aborted) throw error;
+      await deleteCachedFingerprint(persistent!, source, province);
+    }
   }
-  const payload = await readFingerprintResponse(
-    response.clone(),
-    province,
-    signal,
-    onProgress,
-  );
-  return { payload, response };
+  onSource?.("network");
+  const fetchResponse = async () => {
+    const response = await fetch(fingerprintCacheUrl(source, province), {
+      cache: "no-cache", signal: controller.signal,
+    });
+    if (!response.ok) throw new Error(`数据加载失败 (${response.status})`);
+    return response;
+  };
+  let response = await fetchResponse();
+  if (persistent && response.body) {
+    const total = Number(response.headers.get("content-length") ?? 0);
+    let loaded = 0;
+    const body = response.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, sink) {
+        if (controller.signal.aborted) throw new DOMException("请求已取消", "AbortError");
+        loaded += chunk.byteLength;
+        onProgress(loaded, total);
+        sink.enqueue(chunk);
+      },
+    }));
+    await writeCachedFingerprint(persistent, source, province, new Response(body, {
+      headers: response.headers,
+    }));
+    if (controller.signal.aborted) throw new DOMException("请求已取消", "AbortError");
+    // Quota/storage failure may have consumed the original response. Refetch
+    // directly in that case; never retain a duplicate compressed body in RAM.
+    response = await readCachedFingerprint(persistent, source, province) ?? await fetchResponse();
+  }
+  return consume(response);
 }
 
 export async function loadFingerprints(
   source: DatasetSource,
   province: string,
   controller: AbortController,
-  onProgress: (loaded: number, total: number) => void,
+  onProgress: Progress,
   onSource?: (source: "network" | "memory" | "cache") => void,
 ): Promise<FingerprintCacheEntry> {
-  const key = cacheKey(source, province);
+  const key = `${source.base}/${source.dataset}@${source.version}@${source.sourceCapBytes}/${province}`;
   const existing = memoryCache.get(key);
   if (existing) {
     onSource?.("memory");
     onProgress(1, 1);
     return existing;
   }
-
-  const persistent = await openFingerprintCache(source);
-  let payload: FingerprintBundle;
-  let bytes = 0;
-  const cached = persistent
-    ? await readCachedFingerprint(persistent, source, province)
-    : null;
-
-  if (cached) {
-    bytes = Number(cached.headers.get("content-length") ?? 0);
-    onSource?.("cache");
-    onProgress(0, bytes);
-    try {
-      payload = await readFingerprintResponse(
-        cached,
-        province,
-        controller.signal,
-        onProgress,
-      );
-    } catch (error) {
-      if (persistent) {
-        await deleteCachedFingerprint(persistent, source, province);
-      }
-      if (isCancelledError(error)) {
-        throw error;
-      }
-      const retried = await networkFingerprints(
-        source,
-        province,
-        controller.signal,
-        onProgress,
-      );
-      payload = retried.payload;
-      bytes = Number(retried.response.headers.get("content-length") ?? 0);
-      if (persistent) {
-        await writeCachedFingerprint(persistent, source, province, retried.response);
-      }
+  memoryCache.clear();
+  const entry = await withFingerprintResponse(source, province, controller, onProgress, async (response) => {
+    const bytes = Number(response.headers.get("content-length") ?? 0);
+    const payload = province === NATIONAL_CODE
+      ? await readGzipNationalBundle(response, controller.signal, onProgress)
+      : await readGzipJson<FingerprintBundle>(response, controller.signal, onProgress);
+    if (payload.sourceCapBytes !== MAX_SOURCE_BYTES) {
+      throw new Error("数据版本与页面版本不一致，请重新生成数据。");
     }
-  } else {
-    onSource?.("network");
-    const response = await networkFingerprints(
-      source,
-      province,
-      controller.signal,
-      onProgress,
-    );
-    payload = response.payload;
-    bytes = Number(response.response.headers.get("content-length") ?? 0);
-    if (persistent) {
-      await writeCachedFingerprint(persistent, source, province, response.response);
-    }
-  }
-
-  if (payload.sourceCapBytes !== MAX_SOURCE_BYTES) {
-    throw new Error("数据版本与页面版本不一致，请重新生成数据。");
-  }
-  const entry = {
-    authors: payload.authors as FingerprintMap,
-    meta: payload.meta as Record<string, AuthorMeta>,
-    sourceCapBytes: payload.sourceCapBytes,
-    bytes,
-  };
-  if (!controller.signal.aborted) {
+    return { ...payload, bytes };
+  }, onSource);
+  if (!controller.signal.aborted && province !== NATIONAL_CODE) {
+    memoryCache.clear();
     memoryCache.set(key, entry);
   }
   return entry;

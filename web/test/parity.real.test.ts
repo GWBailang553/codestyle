@@ -1,5 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { gzipSync } from "node:zlib";
+import { streamNational } from "../src/scorer/national";
+import { statistics } from "../src/scorer/score";
+import { describe, expect, it, vi } from "vitest";
 import { extract } from "../src/scorer/extract";
 import { rank, type FingerprintMap } from "../src/scorer/score";
 
@@ -21,7 +24,7 @@ interface Input {
 }
 
 describe("real-data parity with Python", () => {
-  it.skipIf(!existsSync(INPUT))("ranks identically", () => {
+  it.skipIf(!existsSync(INPUT))("ranks identically", async () => {
     const input = JSON.parse(readFileSync(INPUT, "utf8")) as Input;
     const authors: FingerprintMap = {};
     for (const [author, items] of Object.entries(input.authors)) {
@@ -53,6 +56,22 @@ describe("real-data parity with Python", () => {
       n: query.names,
       p: query.profiles,
     }).slice(0, 5);
+    const source = { dataset: "parity", version: "v3.2", sourceCapBytes: 20000, base: "https://parity.test" };
+    const records = [
+      { ...source, province: "NATIONAL", format: "national-records-v2", ...statistics(authors) },
+      ...Object.entries(authors).map(([author, value]) => ({ kind: "author", author, value })),
+    ];
+    const compressed = gzipSync(records.map((record) => JSON.stringify(record)).join("\n"));
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(compressed)));
+    vi.stubGlobal("caches", undefined);
+    try {
+      const streamed = await streamNational(source, new AbortController(), () => {}, undefined, {
+        g: query.grams, l: query.lexical, n: query.names, p: query.profiles,
+      });
+      expect(streamed.top.slice(0, 5)).toEqual(rows);
+    } finally {
+      vi.unstubAllGlobals();
+    }
     expect(rows.map((row) => row.author)).toEqual(input.expected.map((row) => row.author));
     for (let i = 0; i < rows.length; i += 1) {
       expect(rows[i].score).toBeCloseTo(input.expected[i].score, 12);

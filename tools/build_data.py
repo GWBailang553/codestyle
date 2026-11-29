@@ -15,6 +15,7 @@ import argparse
 import csv
 import gzip
 import json
+import math
 import re
 import sqlite3
 import sys
@@ -300,9 +301,27 @@ def write_national_bundle(
 ) -> int:
     """Write a compact national bundle without retaining all authors at once.
 
-    The format is line-oriented so the browser can merge province records
-    incrementally instead of materializing a giant JSON object.
+    The header contains nationwide IDF; each subsequent line is one author
+    with metadata, so browsers can score and discard records incrementally.
     """
+    # Count document frequencies by author across the entire country. Retain
+    # only one province at a time, never a second nationwide fingerprint copy.
+    frequencies = {channel: Counter() for channel in ("g", "l", "n")}
+    author_count = 0
+    for province in provinces:
+        with gzip.open(path.parent / f"{province}.fp.json.gz", "rt", encoding="utf-8") as source:
+            payload = json.load(source)
+        author_count += len(payload["authors"])
+        for fingerprint in payload["authors"].values():
+            for channel in frequencies:
+                frequencies[channel].update(fingerprint[channel].keys())
+        del payload
+    idf = {
+        channel: {key: 1 + math.log((author_count + 1) / (count + 1))
+                  for key, count in counts.items()}
+        for channel, counts in frequencies.items()
+    }
+    del frequencies
     path.parent.mkdir(parents=True, exist_ok=True)
     dataset_dir = path.parent
     with path.open("wb") as sink:
@@ -318,7 +337,9 @@ def write_national_bundle(
                 "province": NATIONAL_CODE,
                 "version": v3.VERSION,
                 "sourceCapBytes": limit,
-                "format": "national-records-v1",
+                "format": "national-records-v2",
+                "authorCount": author_count,
+                "idf": idf,
             }
             handle.write((json.dumps(header, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
             for province in provinces:
@@ -329,13 +350,8 @@ def write_national_bundle(
                 ) as source:
                     payload = json.load(source)
                 for author, fingerprint in payload["authors"].items():
-                    record = {"kind": "author", "author": author, "value": fingerprint}
-                    handle.write(
-                        (json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
-                    )
-                for author, meta in payload["meta"].items():
-                    meta["province"] = province
-                    record = {"kind": "meta", "author": author, "value": meta}
+                    record = {"kind": "author", "author": author, "value": fingerprint,
+                              "meta": {**payload["meta"][author], "province": province}}
                     handle.write(
                         (json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
                     )

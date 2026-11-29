@@ -2,6 +2,7 @@ import csv
 import gzip
 import io
 import json
+import math
 import tempfile
 import unittest
 import zipfile
@@ -138,13 +139,23 @@ class BuildDataTests(unittest.TestCase):
             if record["kind"] == "author"
         }
         national_meta = {
-            record["author"]: record["value"]
+            record["author"]: record["meta"]
             for record in records[1:]
-            if record["kind"] == "meta"
+            if record["kind"] == "author"
         }
         self.assertEqual(national_header["province"], "NATIONAL")
         self.assertEqual(national_header["sourceCapBytes"], 20000)
-        self.assertEqual(national_header["format"], "national-records-v1")
+        self.assertEqual(national_header["format"], "national-records-v2")
+        self.assertEqual(national_header["authorCount"], len(national_authors))
+        for channel in ("g", "l", "n"):
+            frequencies = {}
+            for fingerprint in national_authors.values():
+                for key in fingerprint[channel]:
+                    frequencies[key] = frequencies.get(key, 0) + 1
+            self.assertEqual(national_header["idf"][channel], {
+                key: 1 + math.log((len(national_authors) + 1) / (count + 1))
+                for key, count in frequencies.items()
+            })
         self.assertEqual(set(national_authors), {"BJ-S00001", "BJ-S00003", "BJ-S00004"})
         self.assertEqual(national_meta["BJ-S00003"]["province"], "BJ")
         self.assertFalse((dataset / "src/NATIONAL").exists())
@@ -152,6 +163,31 @@ class BuildDataTests(unittest.TestCase):
         with gzip.open(dataset / "src/BJ/BJ-S00001.json.gz", "rt", encoding="utf-8") as handle:
             sources = json.load(handle)
         self.assertEqual([item["task"] for item in sources["files"]], ["hub", "subway"])
+
+    def test_national_idf_uses_all_provinces_and_counts_authors(self):
+        directory = self.root / "national"
+        for province, authors in {
+            "BJ": {
+                "BJ-S00001": {"g": {"common": 100, "bj": 3}, "l": {}, "n": {}, "p": {}, "size": 1},
+                "BJ-S00002": {"g": {"common": 1}, "l": {}, "n": {}, "p": {}, "size": 1},
+            },
+            "SH": {
+                "SH-S00001": {"g": {"common": 5, "sh": 9}, "l": {}, "n": {}, "p": {}, "size": 1},
+            },
+        }.items():
+            build_data.write_gzip_json(directory / f"{province}.fp.json.gz", {
+                "authors": authors, "meta": {author: {"id": author} for author in authors},
+            })
+        path = directory / "NATIONAL.fp.json.gz"
+        build_data.write_national_bundle(path, "test", ["BJ", "SH"], 20000)
+        with gzip.open(path, "rt", encoding="utf-8") as handle:
+            records = [json.loads(line) for line in handle]
+        self.assertEqual(records[0]["authorCount"], 3)
+        self.assertEqual(records[0]["idf"], {
+            "g": {"common": 1.0, "bj": 1 + math.log(2), "sh": 1 + math.log(2)},
+            "l": {}, "n": {},
+        })
+        self.assertEqual([record["meta"]["province"] for record in records[1:]], ["BJ", "BJ", "SH"])
 
     def test_parallel_and_serial_extraction_match(self):
         serial = build_data.parse_archive(self.zip, 20000, 1)

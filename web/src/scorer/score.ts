@@ -72,39 +72,7 @@ function sumValues(counter: Counter): number {
   return total;
 }
 
-export interface PreparedModel {
-  idf: Record<Channel, Record<string, number>>;
-  vectors: Record<Channel, Record<string, Counter>>;
-  authorCount: number;
-}
-
 const CHANNELS: Channel[] = ["g", "l", "n"];
-
-export function prepare(authors: FingerprintMap): PreparedModel {
-  const authorCount = Object.keys(authors).length;
-  const unseen = 1 + Math.log(authorCount + 1);
-  const idf = {} as Record<Channel, Record<string, number>>;
-  const vectors = {} as Record<Channel, Record<string, Counter>>;
-  for (const channel of CHANNELS) {
-    const documentFrequency: Counter = {};
-    for (const fingerprint of Object.values(authors)) {
-      for (const key of Object.keys(fingerprint[channel])) {
-        increment(documentFrequency, key);
-      }
-    }
-    const table: Counter = {};
-    for (const [key, frequency] of Object.entries(documentFrequency)) {
-      table[key] = 1 + Math.log((authorCount + 1) / (frequency + 1));
-    }
-    idf[channel] = table;
-    const channelVectors: Record<string, Counter> = {};
-    for (const [author, fingerprint] of Object.entries(authors)) {
-      channelVectors[author] = vectorize(fingerprint[channel], table, unseen);
-    }
-    vectors[channel] = channelVectors;
-  }
-  return { idf, vectors, authorCount };
-}
 
 export function vectorize(
   counter: Counter,
@@ -147,38 +115,68 @@ export interface QueryFeatures {
   p: Profiles;
 }
 
-export function rank(authors: FingerprintMap, query: QueryFeatures): RankedAuthor[] {
-  const model = prepare(authors);
+export interface ScoringStatistics {
+  authorCount: number;
+  idf: Record<Channel, Counter>;
+}
+
+export function statistics(authors: FingerprintMap): ScoringStatistics {
+  const authorCount = Object.keys(authors).length;
+  const idf = {} as Record<Channel, Counter>;
+  for (const channel of CHANNELS) {
+    const counts: Counter = {};
+    for (const fingerprint of Object.values(authors)) {
+      for (const key of Object.keys(fingerprint[channel])) increment(counts, key);
+    }
+    for (const key of Object.keys(counts)) {
+      counts[key] = 1 + Math.log((authorCount + 1) / (counts[key] + 1));
+    }
+    idf[channel] = counts;
+  }
+  return { authorCount, idf };
+}
+
+export function createScorer(model: ScoringStatistics, query: QueryFeatures) {
   const unseen = 1 + Math.log(model.authorCount + 1);
-  const queryVectors = {
+  const vectors = {
     g: vectorize(query.g, model.idf.g, unseen),
     l: vectorize(query.l, model.idf.l, unseen),
     n: vectorize(query.n, model.idf.n, unseen),
   };
-
-  const rows: RankedAuthor[] = [];
-  for (const [author, fingerprint] of Object.entries(authors)) {
+  return (author: string, fingerprint: AuthorFingerprint): RankedAuthor => {
     const components: Components = {
       profile: profileScore(query.p, fingerprint.p),
-      grams: cosine(queryVectors.g, model.vectors.g[author]),
-      lexical: cosine(queryVectors.l, model.vectors.l[author]),
-      names: cosine(queryVectors.n, model.vectors.n[author]),
+      grams: cosine(vectors.g, vectorize(fingerprint.g, model.idf.g, unseen)),
+      lexical: cosine(vectors.l, vectorize(fingerprint.l, model.idf.l, unseen)),
+      names: cosine(vectors.n, vectorize(fingerprint.n, model.idf.n, unseen)),
     };
-    const score =
-      DEFAULT_WEIGHTS.profile * components.profile +
+    const score = DEFAULT_WEIGHTS.profile * components.profile +
       DEFAULT_WEIGHTS.grams * components.grams +
       DEFAULT_WEIGHTS.lexical * components.lexical +
       DEFAULT_WEIGHTS.names * components.names;
-    rows.push({ author, score, components });
-  }
+    return { author, score, components };
+  };
+}
 
-  rows.sort((left, right) => {
-    if (right.score !== left.score) {
-      return right.score - left.score;
-    }
-    return left.author < right.author ? -1 : left.author > right.author ? 1 : 0;
-  });
-  return rows;
+export function compareRanks(left: RankedAuthor, right: RankedAuthor): number {
+  return right.score - left.score ||
+    (left.author < right.author ? -1 : left.author > right.author ? 1 : 0);
+}
+
+export function keepTop(rows: RankedAuthor[], row: RankedAuthor, limit: number): void {
+  rows.push(row);
+  rows.sort(compareRanks);
+  if (rows.length > limit) rows.pop();
+}
+
+export function rank(authors: FingerprintMap, query: QueryFeatures, limit = Infinity): RankedAuthor[] {
+  const score = createScorer(statistics(authors), query);
+  const rows: RankedAuthor[] = [];
+  for (const [author, fingerprint] of Object.entries(authors)) {
+    if (limit === Infinity) rows.push(score(author, fingerprint));
+    else keepTop(rows, score(author, fingerprint), limit);
+  }
+  return rows.sort(compareRanks);
 }
 
 function increment(counter: Counter, key: string): void {

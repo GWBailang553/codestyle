@@ -1,5 +1,8 @@
 /// <reference lib="webworker" />
 
+import { NATIONAL_CODE } from "../data/types";
+import { streamNational } from "./national";
+
 import { capSource, extract } from "./extract";
 import { loadFingerprints } from "./fingerprintLoader";
 import { rank } from "./score";
@@ -69,13 +72,11 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
   }
   if (request.type === "load") {
     void run(request.requestId, request.province, async (controller, progress, setSource) => {
-      await loadFingerprints(
-        request.source,
-        request.province,
-        controller,
-        progress,
-        setSource,
-      );
+      if (request.province === NATIONAL_CODE) {
+        await streamNational(request.source, controller, progress, setSource);
+      } else {
+        await loadFingerprints(request.source, request.province, controller, progress, setSource);
+      }
       post({
         type: "loaded",
         requestId: request.requestId,
@@ -88,6 +89,18 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
 
   void run(request.requestId, request.province, async (controller, progress, setSource) => {
     const { code: capped, truncated } = capSource(request.code);
+    if (request.province === NATIONAL_CODE) {
+      reportProgress(request.requestId, request.province, "extract", 0, 0);
+      const features = extract(capped);
+      const result = await streamNational(request.source, controller, progress, setSource, {
+        g: features.grams, l: features.lexical, n: features.names, p: features.profiles,
+      });
+      post({ type: "result", requestId: request.requestId, dataset: request.source.dataset,
+        province: request.province, ...result,
+        top: result.top.map((row) => ({ ...row, components: { ...row.components } })),
+        truncated, bytes: capped.length });
+      return;
+    }
     const bundle = await loadFingerprints(
       request.source,
       request.province,
@@ -116,7 +129,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
       l: features.lexical,
       n: features.names,
       p: features.profiles,
-    });
+    }, 10);
     if (controller.signal.aborted) {
       throw new DOMException("请求已取消", "AbortError");
     }
@@ -125,7 +138,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
       requestId: request.requestId,
       dataset: request.source.dataset,
       province: request.province,
-      candidateCount: rows.length,
+      candidateCount: Object.keys(authors).length,
       top: rows.slice(0, 10).map((row) => ({
         author: row.author,
         score: row.score,
