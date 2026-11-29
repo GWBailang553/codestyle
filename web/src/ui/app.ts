@@ -56,7 +56,7 @@ interface State {
 }
 
 const STAGE_TEXT: Record<string, string> = {
-  download: "正在下载并解压特征",
+  download: "正在准备特征",
   extract: "正在提取代码特征",
   score: "正在比对作者",
   source: "正在加载源码",
@@ -558,14 +558,16 @@ export class App {
       return;
     }
     const { stage, loaded, total, source } = this.state.progress;
-    const label = STAGE_TEXT[stage] ?? "处理中";
+    const label = stage === "download" && source === "cache"
+      ? "正在读取并解压浏览器缓存"
+      : stage === "download" && source === "network"
+        ? "正在下载特征"
+        : STAGE_TEXT[stage] ?? "处理中";
     if (stage === "download" && total > 0) {
       const percent = Math.min(100, (loaded / total) * 100);
       bar.style.width = `${percent.toFixed(1)}%`;
       if (source === "memory") {
         text.textContent = "特征已在内存中，开始提取代码特征";
-      } else if (source === "cache" && loaded === 0) {
-        text.textContent = `正在读取浏览器缓存：${(total / 1048576).toFixed(1)} MB`;
       } else {
         text.textContent = `${label}：${(loaded / 1048576).toFixed(1)} / ${(total / 1048576).toFixed(1)} MB`;
       }
